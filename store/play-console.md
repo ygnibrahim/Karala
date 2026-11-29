@@ -6,8 +6,8 @@ Kim ne yapar: 👤 = sen (hesap, ödeme, kimlik, onay düğmeleri), 🤖 = Claud
 
 ## 0. Ön koşullar
 
-- [ ] 👤 Oyuna özel iletişim e-postası aç (ör. ayrı bir Gmail). Herkese açık görünecek.
-- [ ] 🤖 E-postayı `client/public/gizlilik.html` ve `privacy.html` içindeki `[İLETİŞİM E-POSTASI]` /
+- [x] 👤 Oyuna özel iletişim e-postası aç (ör. ayrı bir Gmail). Herkese açık görünecek.
+- [x] 🤖 E-postayı (`cizbiloyun@gmail.com`) `client/public/gizlilik.html` ve `privacy.html` içindeki `[İLETİŞİM E-POSTASI]` /
       `[CONTACT EMAIL]` yerlerine yaz, canlıya al (gizlilik sayfası Play'de link olarak verilecek).
 
 ## 1. Play Console hesabı 👤

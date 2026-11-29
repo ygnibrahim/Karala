@@ -48,7 +48,7 @@ Arkadaş toplantıları, aile akşamları, okul arası ya da uzaktaki arkadaşla
 
 **Kategori:** Oyun → **Kelime** (alternatif: Parti oyunu varsa o)
 **Etiketler:** Çizim, Çok oyunculu, Parti, Kelime
-**İletişim e-postası:** `[İLETİŞİM E-POSTASI]`
+**İletişim e-postası:** `cizbiloyun@gmail.com`
 **Web sitesi:** `https://karala.onrender.com`
 **Gizlilik politikası:** `https://karala.onrender.com/gizlilik.html`
 

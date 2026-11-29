@@ -1,0 +1,45 @@
+# iOS derleme kontrolü: Mac olmadan iOS uygulamasının derlenip derlenmediğini GitHub'ın Mac sunucusunda dener.
+# İmzasız, simülatör için derler (Apple hesabı gerekmez). Yayın hattından (pipeline.yml) bağımsızdır,
+# canlıya çıkışı engellemez. Depo herkese açık olduğu için Mac sunucusu ücretsizdir.
+name: iOS derleme
+
+on:
+  push:
+    branches: [main]
+    paths: ["client/**", "shared/**", ".github/workflows/ios.yml"]
+  pull_request:
+    paths: ["client/**", "shared/**", ".github/workflows/ios.yml"]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ios-derleme:
+    name: iOS derleme (simülatör, imzasız)
+    runs-on: macos-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Web paketi + iOS projesine kopyala
+        working-directory: client
+        run: npx vite build --mode android && npx cap sync ios
+      - name: Xcode ile derle
+        working-directory: client/ios/App
+        run: |
+          xcodebuild -version
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build

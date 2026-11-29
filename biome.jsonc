@@ -3,7 +3,7 @@
   // Biçimlendirme + lint kuralları tüm proje için tek yerde.
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
   "files": {
-    "includes": ["**", "!**/dist", "!client/android", "!**/*.min.js", "!package-lock.json"]
+    "includes": ["**", "!**/dist", "!client/android", "!client/ios", "!**/*.min.js", "!package-lock.json"]
   },
   "formatter": {
     "enabled": true,
