@@ -14,6 +14,7 @@ import {
   GAME_MODES,
   type GalleryItem,
   type Lang,
+  LIMITS,
   type MessageKey,
   type MessageVars,
   type Phase,
@@ -28,7 +29,7 @@ import {
   type TurnResult,
 } from '@shared';
 import type { Server, Socket } from 'socket.io';
-import { GALLERY, MODERATION, REACTIONS, TEAMS, TIMING } from '../config';
+import { CHAT, GALLERY, MODERATION, REACTIONS, TEAMS, TIMING } from '../config';
 import { defaultReportSink, type ReportSink } from '../moderation/reports';
 import { pickRandom, randomId, randomItem } from '../utils/random';
 import { isClose, normalizeGuess } from '../utils/text';
@@ -36,6 +37,8 @@ import { applySettings } from '../validation/settings';
 import { DrawingBuffer } from './DrawingBuffer';
 import { hintsDue, maskWord, maxHints, revealableIndexes } from './hints';
 import { ImpostorGame } from './ImpostorGame';
+import { uniqueName } from './names';
+import { gameOverNote } from './results';
 import { DRAWER_POINTS_PER_GUESS, guessPoints } from './scoring';
 import { TeamRaceGame } from './TeamRaceGame';
 import { TelephoneGame } from './TelephoneGame';
@@ -59,6 +62,8 @@ export interface Player {
   leaveTimer: NodeJS.Timeout | null;
   /** Son sohbet mesajları: bildirim gelirse bağlam olarak eklenir. */
   recent: string[];
+  /** Odaya ilk girdiği andaki mesaj sayacı: sohbet geçmişinde bundan öncesi ona gösterilmez. */
+  chatFrom: number;
 }
 
 export type JoinResult = { ok: true; playerId: string } | { ok: false; error: ErrorCode };
@@ -111,6 +116,10 @@ export class Room {
   private reports = new Map<string, Set<string>>();
   /** Bağlantısı kopan çizenin dönmesini bekleyen zamanlayıcı. */
   private drawerGraceTimer: NodeJS.Timeout | null = null;
+  /** Bağlantısı kopan oda sahibinin dönmesini bekleyen zamanlayıcı (sayfa yenileme sahipliği kaybettirmesin). */
+  private hostGraceTimer: NodeJS.Timeout | null = null;
+  /** Odadaki herkese giden son mesajlar: sayfayı yenileyen oyuncunun sohbeti boş kalmasın. */
+  private chatLog: ChatMessage[] = [];
 
   constructor(
     private readonly io: IO,
@@ -145,6 +154,7 @@ export class Room {
         this.io.in(previousSocket).socketsLeave(this.code);
       }
       player.socketId = socket.id;
+      if (player.id === this.hostId) this.clearHostGrace();
       if (player.id === this.drawerId) this.clearDrawerGrace();
       // Bağlantısı koptuğu sırada sırası geldiyse atlanmıştı: bu turda çizmediyse sıraya geri girer.
       else if (!this.queue.includes(player.id)) this.queueLateDrawer(player);
@@ -152,6 +162,11 @@ export class Room {
       if (!previousSocket) this.system('returned', { name: player.name });
     } else {
       if (this.players.length >= this.settings.maxPlayers) return { ok: false, error: 'full' };
+      name = uniqueName(
+        name,
+        this.players.map((p) => p.name),
+        LIMITS.nameLength,
+      );
       player = {
         id: randomId(),
         sessionId,
@@ -163,6 +178,7 @@ export class Room {
         lastReactAt: 0,
         leaveTimer: null,
         recent: [],
+        chatFrom: this.msgId,
       };
       this.players.push(player);
       this.teamOf.set(player.id, this.smallerTeam());
@@ -175,6 +191,8 @@ export class Room {
     }
 
     if (!this.hostId || !this.findPlayer(this.hostId)) this.hostId = player.id;
+    // Oda sahibi bekleme süresinden sonra hâlâ yoksa ve o sırada kimse bağlı değildiyse, dönen oyuncu devralır.
+    else this.reassignHost();
     socket.join(this.code);
     this.broadcastState();
     this.sendPrivateState(socket, player);
@@ -211,7 +229,8 @@ export class Room {
       // Gerçekten ayrıldıysa süre dolunca remove() bunu halleder.
       this.checkAllGuessed();
     }
-    this.reassignHost();
+    if (p.id === this.hostId) this.waitForHost();
+    else this.reassignHost();
     this.telephone?.onPresenceChange();
     this.impostor?.onPresenceChange();
     this.teamRace?.onPresenceChange();
@@ -236,6 +255,8 @@ export class Room {
       this.onEmpty(this);
       return;
     }
+    // Oda sahibi kendisi çıktıysa (ya da bekleme süresi doldu) beklemeye gerek yok: hemen devredilir.
+    if (playerId === this.hostId) this.clearHostGrace();
     this.reassignHost();
     if (p.id === this.drawerId && isActiveTurn(this.phase)) this.endTurn('drawerLeft');
     // Çizen çıktıysa da bakılır: 2 kişilik oyunda kalan oyuncu tek başına oynamasın.
@@ -303,6 +324,7 @@ export class Room {
   dispose(): void {
     this.stopTicker();
     this.clearDrawerGrace();
+    this.clearHostGrace();
     this.telephone?.dispose();
     this.impostor?.dispose();
     this.teamRace?.dispose();
@@ -314,7 +336,24 @@ export class Room {
     this.drawerGraceTimer = null;
   }
 
+  private clearHostGrace(): void {
+    if (this.hostGraceTimer) clearTimeout(this.hostGraceTimer);
+    this.hostGraceTimer = null;
+  }
+
+  /** Oda sahibinin bağlantısı koptu: hemen devretme, kısa bir süre dönmesini bekle. */
+  private waitForHost(): void {
+    if (this.hostGraceTimer) return;
+    this.hostGraceTimer = setTimeout(() => {
+      this.hostGraceTimer = null;
+      this.reassignHost();
+      this.broadcastState();
+    }, TIMING.hostGraceMs);
+  }
+
+  /** Oda sahibi bağlı değilse sahipliği ilk bağlı oyuncuya verir (sahibin dönmesi beklenirken vermez). */
   private reassignHost(): void {
+    if (this.hostGraceTimer) return;
     const host = this.hostId ? this.findPlayer(this.hostId) : undefined;
     if (host?.socketId) return;
     const next = this.connectedPlayers[0];
@@ -489,9 +528,14 @@ export class Room {
     this.drawerId = null;
     this.word = null;
     this.round = this.settings.rounds;
-    const winner = [...this.players].sort((a, b) => b.score - a.score)[0];
-    if (winner) this.system('winner', { name: winner.name });
+    this.announceResult();
     this.broadcastState();
+  }
+
+  /** Oyun sonu mesajı: kazanan, beraberlik ya da kimse puan alamadı. */
+  private announceResult(): void {
+    const { key, vars } = gameOverNote(this.players);
+    this.system(key, vars);
   }
 
   // ---------- Galeri ----------
@@ -587,7 +631,7 @@ export class Room {
       if (isClose(guess, target)) this.emitTo(p, 'chat:message', this.note('close', 'close', { text }));
     }
 
-    this.io.to(this.code).emit('chat:message', this.msg('chat', text, p));
+    this.broadcastMessage(this.msg('chat', text, p));
   }
 
   private correctGuess(p: Player): void {
@@ -598,7 +642,7 @@ export class Room {
     const drawer = this.drawerId ? this.findPlayer(this.drawerId) : undefined;
     if (drawer) this.addPoints(drawer, DRAWER_POINTS_PER_GUESS);
 
-    this.io.to(this.code).emit('chat:message', this.note('correct', 'guessed', { name: p.name, points }));
+    this.broadcastMessage(this.note('correct', 'guessed', { name: p.name, points }));
     if (this.word) this.emitTo(p, 'word:secret', this.word);
     this.broadcastState();
     this.checkAllGuessed();
@@ -716,8 +760,10 @@ export class Room {
     this.telephone = null;
     for (const p of this.players) p.score = laughs[p.id] ?? 0;
     this.phase = 'gameEnd';
-    const top = [...this.players].sort((a, b) => b.score - a.score)[0];
-    if (top && top.score > 0) this.system('comedian', { name: top.name });
+    // Eşit 😂 alanların hepsi "Günün Komedyeni" olur.
+    const top = Math.max(0, ...this.players.map((p) => p.score));
+    const comedians = this.players.filter((p) => p.score === top).map((p) => p.name);
+    if (top > 0) this.system('comedian', { name: comedians.join(', ') });
     else this.system('telephoneOver');
     this.broadcastState();
   }
@@ -804,8 +850,7 @@ export class Room {
     this.impostor = null;
     this.phase = 'gameEnd';
     this.round = this.settings.rounds;
-    const winner = [...this.players].sort((a, b) => b.score - a.score)[0];
-    if (winner) this.system('winner', { name: winner.name });
+    this.announceResult();
     this.broadcastState();
   }
 
@@ -918,7 +963,7 @@ export class Room {
     const action = this.teamRace.chat(p.id, team, text);
     switch (action.kind) {
       case 'all':
-        this.io.to(this.code).emit('chat:message', this.msg('chat', text, p));
+        this.broadcastMessage(this.msg('chat', text, p));
         break;
       case 'team': {
         const msg = this.msg('chat', text, p);
@@ -996,6 +1041,8 @@ export class Room {
   /** Yeni bağlanan/geri dönen oyuncuya sadece onu ilgilendiren bilgileri gönderir. */
   private sendPrivateState(socket: GameSocket, p: Player): void {
     socket.emit('draw:history', this.canvasFor(p.id));
+    const history = this.chatLog.filter((m) => m.id > p.chatFrom);
+    if (history.length > 0) socket.emit('chat:history', history);
     if (this.teamRace && this.phase === 'teams' && this.teamRace.isDrawerNow(p.id)) {
       socket.emit('word:secret', this.teamRace.secretWord);
     }
@@ -1036,6 +1083,13 @@ export class Room {
   }
 
   private system(key: MessageKey, vars?: MessageVars): void {
-    this.io.to(this.code).emit('chat:message', this.note('system', key, vars));
+    this.broadcastMessage(this.note('system', key, vars));
+  }
+
+  /** Odadaki herkese giden mesaj; sadece bunlar geçmişe yazılır (özel/takım/bilenler mesajları yazılmaz). */
+  private broadcastMessage(m: ChatMessage): void {
+    this.chatLog.push(m);
+    if (this.chatLog.length > CHAT.historySize) this.chatLog.shift();
+    this.io.to(this.code).emit('chat:message', m);
   }
 }

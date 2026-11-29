@@ -89,6 +89,11 @@ export default function Home({ profile, onProfile, initialCode, busy, error, onC
           maxLength={16}
           value={profile.name}
           onChange={(e) => onProfile({ ...profile, name: e.target.value })}
+          // Davet linkiyle gelen adını yazıp Enter'a basınca doğrudan odaya girsin.
+          // (Kodsuz girişte Enter oda kurmaz: kod yazmak isteyen yanlışlıkla oda açmasın.)
+          onKeyDown={(e) => e.key === 'Enter' && initialCode && nameOk && !busy && onJoin(initialCode)}
+          enterKeyHint={initialCode ? 'go' : 'done'}
+          aria-label={t('home.nickname')}
         />
 
         {error && <div className="error">{t(`error.${error}`)}</div>}

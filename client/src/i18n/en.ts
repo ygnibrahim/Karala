@@ -297,6 +297,8 @@ export const en: Record<Key, string> = {
   'msg.drawing': '{name} is drawing!',
   'msg.wordWas': 'The word was "{word}".',
   'msg.winner': 'Game over! Winner: {name} 🏆',
+  'msg.tie': 'Game over! It’s a tie: {names} 🤝',
+  'msg.noPoints': 'Game over! Nobody scored this time 🤷',
   'msg.close': '"{text}" is very close!',
   'msg.guessed': '{name} guessed the word! (+{points})',
   'msg.telephoneStarted': 'Telephone has started! First, everyone writes something ✍️',

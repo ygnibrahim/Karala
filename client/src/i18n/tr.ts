@@ -296,6 +296,8 @@ export const tr = {
   'msg.drawing': '{name} çiziyor!',
   'msg.wordWas': 'Kelime "{word}" idi.',
   'msg.winner': 'Oyun bitti! Kazanan: {name} 🏆',
+  'msg.tie': 'Oyun bitti! Berabere: {names} 🤝',
+  'msg.noPoints': 'Oyun bitti! Bu sefer kimse puan alamadı 🤷',
   'msg.close': '"{text}" çok yakın!',
   'msg.guessed': '{name} kelimeyi bildi! (+{points})',
   'msg.telephoneStarted': 'Kırık Telefon başladı! Önce herkes bir şey yazsın ✍️',

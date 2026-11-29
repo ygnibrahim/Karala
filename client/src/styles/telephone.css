@@ -98,6 +98,15 @@
   display: flex;
   gap: 8px;
 }
+/* Dar ekranda yazı alanı daralsın, düğme metni ("Tahmin et") iki satıra bölünmesin. */
+.tp-input-row .input {
+  flex: 1;
+  min-width: 0;
+}
+.tp-input-row .btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
 .tp-drawing {
   width: 100%;
   aspect-ratio: 4 / 3;

@@ -134,6 +134,15 @@ export default function App() {
       messageFx(m);
       setMessages((list) => [...list.slice(-MAX_MESSAGES), m]);
     };
+    // Odaya geri dönünce sunucu son herkese açık mesajları gönderir. Bağlantı kısa kopup döndüyse ekrandaki
+    // mesajlar (sana özel uyarılar dahil) korunur; eksikler eklenip sırayla dizilir.
+    const onHistory = (history: ChatMessage[]) => {
+      setMessages((list) => {
+        const byId = new Map(list.map((m) => [m.id, m]));
+        for (const m of history) if (!byId.has(m.id)) byId.set(m.id, m);
+        return [...byId.values()].sort((a, b) => a.id - b.id).slice(-MAX_MESSAGES);
+      });
+    };
 
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
@@ -142,6 +151,7 @@ export default function App() {
     socket.on('word:choices', setChoices);
     socket.on('word:secret', setSecret);
     socket.on('chat:message', onMessage);
+    socket.on('chat:history', onHistory);
     socket.on('room:kicked', onKicked);
     socket.on('tp:task', setTask);
     socket.on('tp:reveal', setReveal);
@@ -155,6 +165,7 @@ export default function App() {
       socket.off('word:choices', setChoices);
       socket.off('word:secret', setSecret);
       socket.off('chat:message', onMessage);
+      socket.off('chat:history', onHistory);
       socket.off('room:kicked', onKicked);
       socket.off('tp:task', setTask);
       socket.off('tp:reveal', setReveal);

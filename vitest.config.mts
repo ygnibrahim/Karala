@@ -13,6 +13,7 @@ export default defineConfig({
     env: {
       RECONNECT_GRACE_MS: '1500',
       DRAWER_GRACE_MS: '800',
+      HOST_GRACE_MS: '600',
       CHOOSE_MS: '1500',
       TURN_END_MS: '300',
       TEAM_INTRO_MS: '300',

@@ -22,6 +22,8 @@ export type MessageKey =
   | 'drawing'
   | 'wordWas'
   | 'winner'
+  | 'tie'
+  | 'noPoints'
   | 'close'
   | 'guessed'
   // Kırık Telefon

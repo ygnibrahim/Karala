@@ -79,6 +79,8 @@ export interface ServerToClient {
   'draw:history': (items: DrawItem[]) => void;
   'game:gallery': (items: GalleryItem[]) => void;
   'chat:message': (m: ChatMessage) => void;
+  /** Geri dönen oyuncuya: odadaki son herkese açık mesajlar (sayfa yenilenince sohbet kaybolmasın). */
+  'chat:history': (messages: ChatMessage[]) => void;
   reaction: (r: { kind: ReactionKind; name: string }) => void;
   /** Kırık Telefon: bu oyuncunun bu adımdaki görevi. */
   'tp:task': (task: TelephoneTask) => void;

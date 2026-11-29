@@ -29,6 +29,8 @@ export const TIMING = {
   reconnectGraceMs: envMs('RECONNECT_GRACE_MS', 120_000),
   /** Klasik modda bağlantısı kopan çizen için tur bu kadar bekler. */
   drawerGraceMs: envMs('DRAWER_GRACE_MS', 10_000),
+  /** Bağlantısı kopan oda sahibi bu süre içinde dönerse (ör. sayfayı yeniledi) sahipliği kaybetmez. */
+  hostGraceMs: envMs('HOST_GRACE_MS', 10_000),
   tickMs: 250,
 } as const;
 
@@ -133,6 +135,11 @@ export const GALLERY = {
 } as const;
 
 /** 👍/👎 tepkileri: tur başına sınır yok; seri basışta odaya mesaj yağmasın diye kısa bekleme. */
+export const CHAT = {
+  /** Sayfayı yenileyen oyuncuya geri gönderilen son herkese açık mesaj sayısı. */
+  historySize: 60,
+} as const;
+
 export const REACTIONS = {
   cooldownMs: 600,
 } as const;

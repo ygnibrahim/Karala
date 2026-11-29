@@ -8,7 +8,12 @@ export default function GameEnd({ data }: { data: GameData }) {
   const t = useT();
   const { room, meId } = data;
   const ranked = [...room.players].sort((a, b) => b.score - a.score);
-  const podium = [ranked[1], ranked[0], ranked[2]]; // 2. - 1. - 3. sırası
+  // Madalya sadece puan alanlara: oyun bitince gelen ya da hiç puan alamayan kürsüye çıkmaz, listede görünür.
+  const medalists = ranked.filter((p) => p.score > 0).slice(0, 3);
+  const rest = ranked.slice(medalists.length);
+  const podium = [medalists[1], medalists[0], medalists[2]]; // 2. - 1. - 3. sırası
+  // Eşit puanlılar aynı madalyayı alır: kaç kişinin daha yüksek puanı olduğuna bakılır.
+  const medal = (score: number) => ['🥇', '🥈', '🥉'][medalists.filter((m) => m.score > score).length];
   const isHost = room.players.find((p) => p.id === meId)?.isHost;
   const telephone = room.settings.mode === 'telephone';
   // Kırık Telefon'da puan yerine aldığı 😂 sayısı gösterilir.
@@ -40,33 +45,35 @@ export default function GameEnd({ data }: { data: GameData }) {
           <span className="muted small">{t('end.bestPlayers')}</span>
         </div>
       )}
-      <div className="podium">
-        {podium.map((p, i) =>
-          p ? (
-            <div key={p.id} className={`step step-${[2, 1, 3][i]}`}>
-              <AvatarBadge avatar={p.avatar} size={[64, 84, 56][i]} />
-              <b>{p.name}</b>
-              <span>
-                {p.score} {unit}
-              </span>
-              <div className="block">{['🥈', '🥇', '🥉'][i]}</div>
-            </div>
-          ) : (
-            // biome-ignore lint/suspicious/noArrayIndexKey: boş basamağın kimliği yok, konumu sabit
-            <div key={`bos${i}`} className="step" />
-          ),
-        )}
-      </div>
+      {medalists.length > 0 && (
+        <div className="podium">
+          {podium.map((p, i) =>
+            p ? (
+              <div key={p.id} className={`step step-${[2, 1, 3][i]}`}>
+                <AvatarBadge avatar={p.avatar} size={[64, 84, 56][i]} />
+                <b>{p.name}</b>
+                <span>
+                  {p.score} {unit}
+                </span>
+                <div className="block">{medal(p.score)}</div>
+              </div>
+            ) : (
+              // biome-ignore lint/suspicious/noArrayIndexKey: boş basamağın kimliği yok, konumu sabit
+              <div key={`bos${i}`} className="step" />
+            ),
+          )}
+        </div>
+      )}
 
-      {ranked.length > 3 && (
-        <ol className="card rest" start={4}>
-          {ranked.slice(3).map((p) => (
+      {rest.length > 0 && (
+        <ol className="card rest" start={medalists.length + 1}>
+          {rest.map((p) => (
             <li key={p.id}>
               <span>
                 {p.avatar.face} {p.name}
               </span>
               <b>
-                {p.score} {telephone ? unit : ''}
+                {p.score} {unit}
               </b>
             </li>
           ))}
