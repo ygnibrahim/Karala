@@ -5,7 +5,7 @@ import { PORT } from './config';
 const server = createKaralaServer();
 
 server.httpServer.listen(PORT, '0.0.0.0', () => {
-  console.log(`🎨 Karala sunucusu çalışıyor: http://localhost:${PORT}`);
+  console.log(`🎨 Çizbil sunucusu çalışıyor: http://localhost:${PORT}`);
 });
 
 // Barındırma servisi kapatırken açık bağlantıları düzgünce kapat.

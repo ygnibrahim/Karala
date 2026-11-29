@@ -13,7 +13,7 @@ Kim ne yapar: 👤 = sen (hesap, ödeme, kimlik, onay düğmeleri), 🤖 = Claud
 ## 1. Play Console hesabı 👤
 
 1. <https://play.google.com/console> → kendi Google hesabınla gir.
-2. Hesap türü: **Kişisel** (şirket gerekmez). Geliştirici adı: `İbrahim Yeğen` ya da `Karala`.
+2. Hesap türü: **Kişisel** (şirket gerekmez). Geliştirici adı: `İbrahim Yeğen` ya da `Çizbil`.
 3. Kimlik doğrulama + 25 $ tek seferlik ücret.
 4. Android telefon doğrulaması isteyebilir (Play Console uygulaması). Telefonun iPhone ise bir
    arkadaşın/ailenin Android telefonunda kendi hesabınla giriş yapıp doğrulayabilirsin.
@@ -26,11 +26,11 @@ Claude'a söyleme, bir yere not et (şifre yöneticisi ideal).
 PowerShell'de:
 
 ```powershell
-New-Item -ItemType Directory -Force "$env:USERPROFILE\karala-anahtar"
+New-Item -ItemType Directory -Force "$env:USERPROFILE\cizbil-anahtar"
 ```
 
 ```powershell
-& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -v -keystore "$env:USERPROFILE\karala-anahtar\karala-upload.jks" -alias karala -keyalg RSA -keysize 2048 -validity 10000
+& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -v -keystore "$env:USERPROFILE\cizbil-anahtar\cizbil-upload.jks" -alias cizbil -keyalg RSA -keysize 2048 -validity 10000
 ```
 
 Sorulan ad/kuruluş sorularına istediğini yazabilirsin (ör. ad: İbrahim Yeğen, ülke kodu: TR).
@@ -38,7 +38,7 @@ Sorulan ad/kuruluş sorularına istediğini yazabilirsin (ör. ad: İbrahim Yeğ
 Sonra `client/android/keystore.properties.example` dosyasını aynı klasöre `keystore.properties` adıyla
 kopyala ve şifreleri doldur. Bu dosya `.gitignore`'da; asla GitHub'a gitmez.
 
-> **Yedek:** `karala-upload.jks` dosyasını ve şifresini bir USB'ye / güvenli buluta da koy.
+> **Yedek:** `cizbil-upload.jks` dosyasını ve şifresini bir USB'ye / güvenli buluta da koy.
 > Kaybolursa dünya yıkılmaz (Play App Signing açık olduğu için Google'dan yeni yükleme anahtarı
 > istenebilir) ama birkaç gün güncelleme yapamazsın.
 
@@ -57,7 +57,7 @@ Her yeni yüklemeden önce `client/android/app/build.gradle` içindeki `versionC
 
 Play Console → **Uygulama oluştur**:
 
-- Ad: `Karala: Çiz ve Tahmin Et` · Varsayılan dil: Türkçe · **Oyun** · **Ücretsiz**
+- Ad: `Çizbil: Çiz ve Tahmin Et` · Varsayılan dil: Türkçe · **Oyun** · **Ücretsiz**
 - Beyanları işaretle. **Ücretsiz seçimi sonradan ücretliye çevrilemez** (ücretsiz kalıp içinde satış
   eklemek ise mümkün).
 

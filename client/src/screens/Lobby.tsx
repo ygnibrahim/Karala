@@ -33,7 +33,7 @@ export default function Lobby({ data }: { data: GameData }) {
     const link = inviteLink(room.code);
     try {
       if (navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
-        await navigator.share({ title: 'Karala', text: t('lobby.shareText'), url: link });
+        await navigator.share({ title: 'Çizbil', text: t('lobby.shareText'), url: link });
       } else {
         await navigator.clipboard.writeText(link);
         setCopied(true);

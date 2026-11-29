@@ -1,4 +1,4 @@
-package com.karala.app;
+package com.cizbil.app;
 
 import com.getcapacitor.BridgeActivity;
 

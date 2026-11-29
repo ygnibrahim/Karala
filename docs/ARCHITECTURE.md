@@ -1,4 +1,4 @@
-# Karala — Mimari ve Kod Kuralları
+# Çizbil — Mimari ve Kod Kuralları
 
 ## Genel bakış
 

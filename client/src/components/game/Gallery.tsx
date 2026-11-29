@@ -43,7 +43,7 @@ export default function Gallery() {
     setBusy(true);
     try {
       const blob = await shareImage(it.drawing, `${it.word} · ${byLine(it)}`);
-      if (blob) await shareOrDownload(blob, `karala-${slug(it.word)}.png`);
+      if (blob) await shareOrDownload(blob, `cizbil-${slug(it.word)}.png`);
     } finally {
       setBusy(false);
     }

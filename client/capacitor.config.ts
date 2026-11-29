@@ -5,8 +5,8 @@ import type { CapacitorConfig } from '@capacitor/cli';
 const liveUrl = process.env.CAP_LIVE_URL;
 
 const config: CapacitorConfig = {
-  appId: 'com.karala.app',
-  appName: 'Karala',
+  appId: 'com.cizbil.app',
+  appName: 'Çizbil',
   webDir: 'dist',
   server: liveUrl ? { url: liveUrl, cleartext: true } : { androidScheme: 'https' },
 };

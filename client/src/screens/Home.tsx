@@ -54,7 +54,7 @@ export default function Home({ profile, onProfile, initialCode, busy, error, onC
         <SoundToggle />
       </div>
       <h1 className="logo">
-        Kara<span>la</span> <span className="logo-icon">✏️</span>
+        Çiz<span>bil</span> <span className="logo-icon">✏️</span>
       </h1>
       <p className="tagline">{t('home.tagline')}</p>
 

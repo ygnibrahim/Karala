@@ -21,7 +21,7 @@ export function thumbnail(drawing: DrawItem[], width = 240): string {
 
 const BAR = 64;
 
-/** Altında "kelime · çizen · Karala" yazan paylaşılabilir PNG. */
+/** Altında "kelime · çizen · Çizbil" yazan paylaşılabilir PNG. */
 export function shareImage(drawing: DrawItem[], caption: string): Promise<Blob | null> {
   const full = renderFull(drawing);
   const out = Object.assign(document.createElement('canvas'), { width: CANVAS_W, height: CANVAS_H + BAR });
@@ -36,7 +36,7 @@ export function shareImage(drawing: DrawItem[], caption: string): Promise<Blob |
   ctx.fillText(caption, 20, CANVAS_H + BAR / 2, CANVAS_W - 180);
   ctx.textAlign = 'right';
   ctx.font = "800 28px 'Baloo 2', system-ui, sans-serif";
-  ctx.fillText('Karala ✏️', CANVAS_W - 20, CANVAS_H + BAR / 2);
+  ctx.fillText('Çizbil ✏️', CANVAS_W - 20, CANVAS_H + BAR / 2);
   return new Promise((resolve) => out.toBlob(resolve, 'image/png'));
 }
 
@@ -45,7 +45,7 @@ export async function shareOrDownload(blob: Blob, fileName: string): Promise<voi
   const file = new File([blob], fileName, { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) {
     try {
-      await navigator.share({ files: [file], title: 'Karala' });
+      await navigator.share({ files: [file], title: 'Çizbil' });
       return;
     } catch (e) {
       // Kullanıcı vazgeçtiyse indirme de yapma.

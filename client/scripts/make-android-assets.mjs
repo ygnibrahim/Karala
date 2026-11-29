@@ -1,5 +1,5 @@
 // scripts/icon.svg'deki logodan Android uygulamasının ikonlarını ve açılış ekranlarını üretir.
-// Capacitor'ın varsayılan (mavi X) görsellerinin yerine Karala logosu kullanılır.
+// Capacitor'ın varsayılan (mavi X) görsellerinin yerine Çizbil logosu kullanılır.
 // Kullanım: npm run android:assets -w client
 import { readdir, readFile, rename } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';

@@ -1,4 +1,4 @@
-# 🎨 Karala
+# 🎨 Çizbil
 
 Arkadaşlarla oynanan çiz-tahmin et oyunu. Bir kişi çizer, diğerleri sohbetten tahmin eder.
 Tarayıcıda ve Android/iOS'ta aynı kodla çalışır.

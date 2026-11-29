@@ -7,7 +7,7 @@ Play Console → **Mağazada görünüm → Ana mağaza girişi**. Varsayılan d
 
 ## Türkçe (tr-TR)
 
-**Uygulama adı** (30): `Karala: Çiz ve Tahmin Et`
+**Uygulama adı** (30): `Çizbil: Çiz ve Tahmin Et`
 
 **Kısa açıklama** (80):
 
@@ -18,7 +18,7 @@ Arkadaşlarınla çiz, tahmin et, kahkahayı bas! Hesap yok, reklam yok.
 **Tam açıklama** (4000):
 
 ```
-Karala, arkadaşlarınla aynı anda oynayabileceğin eğlenceli bir çiz-tahmin et oyunu! 🎨
+Çizbil, arkadaşlarınla aynı anda oynayabileceğin eğlenceli bir çiz-tahmin et oyunu! 🎨
 
 Oda kur, linki ya da QR kodu arkadaşlarına gönder, saniyeler içinde oyuna başlayın. Sırası gelen gizli kelimeyi çizer, diğerleri en hızlı tahmin etmeye çalışır. Ne kadar hızlı bilirsen o kadar çok puan!
 
@@ -43,7 +43,7 @@ Oda kur, linki ya da QR kodu arkadaşlarına gönder, saniyeler içinde oyuna ba
 • Takma adın, sohbetin ve çizimlerin sadece oyun sürerken tutulur; oda kapanınca silinir
 • Küfür filtresi; oyuncuları sessize alma, bildirme ve oda sahibinin oyuncu çıkarması
 
-Arkadaş toplantıları, aile akşamları, okul arası ya da uzaktaki arkadaşlarla görüntülü görüşme sırasında oynamak için birebir. Kalemini al, Karala! ✏️
+Arkadaş toplantıları, aile akşamları, okul arası ya da uzaktaki arkadaşlarla görüntülü görüşme sırasında oynamak için birebir. Kalemini al, çiz, bil! ✏️
 ```
 
 **Kategori:** Oyun → **Kelime** (alternatif: Parti oyunu varsa o)
@@ -56,7 +56,7 @@ Arkadaş toplantıları, aile akşamları, okul arası ya da uzaktaki arkadaşla
 
 ## English (en-US)
 
-**App name** (30): `Karala: Draw & Guess`
+**App name** (30): `Çizbil: Draw & Guess`
 
 **Short description** (80):
 
@@ -67,7 +67,7 @@ Draw, guess and laugh with your friends! No account, no ads.
 **Full description** (4000):
 
 ```
-Karala is a fun draw-and-guess party game you play together with your friends! 🎨
+Çizbil is a fun draw-and-guess party game you play together with your friends! 🎨
 
 Create a room, send the link or QR code to your friends and start playing in seconds. One player draws the secret word, everyone else races to guess it. The faster you guess, the more points you get!
 
@@ -92,7 +92,7 @@ Create a room, send the link or QR code to your friends and start playing in sec
 • Your nickname, chat and drawings are only kept while the game runs and are deleted when the room closes
 • Profanity filter; mute, report, and the host can remove players
 
-Perfect for parties, family nights, school breaks or playing over a video call. Grab your pencil and Karala! ✏️
+Perfect for parties, family nights, school breaks or playing over a video call. Grab your pencil: draw it, guess it! ✏️
 ```
 
 **Privacy policy:** `https://karala.onrender.com/privacy.html`

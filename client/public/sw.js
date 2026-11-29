@@ -1,10 +1,10 @@
-// Karala service worker
+// Çizbil service worker
 // - Sayfa (HTML) her zaman önce ağdan alınır: yeni sürüm yayınlanınca herkes hemen alır.
 // - Derlenmiş dosyalar (/assets/*, adları içerik özetli) ve ikonlar önbellekten hızlı açılır.
 // - İnternet yoksa bilgilendirme sayfası gösterilir.
 // - Oyun bağlantısına (/socket.io) ve diğer adreslere dokunulmaz.
 
-const CACHE = 'karala-v1';
+const CACHE = 'cizbil-v2'; // ad değişti: eski önbellekteki manifest ve çevrimdışı sayfa yenilensin
 const PRECACHE = ['/offline.html', '/icons/icon-192.png', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {

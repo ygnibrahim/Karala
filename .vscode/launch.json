@@ -2,12 +2,12 @@
   "version": "0.2.0",
   "configurations": [
     {
-      "name": "Karala: Tarayıcıda aç",
+      "name": "Çizbil: Tarayıcıda aç",
       "type": "msedge",
       "request": "launch",
       "url": "http://localhost:5173",
       "webRoot": "${workspaceFolder}/client",
-      "preLaunchTask": "Karala: Başlat"
+      "preLaunchTask": "Çizbil: Başlat"
     }
   ]
 }
