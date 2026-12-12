@@ -96,6 +96,11 @@
   }
 }
 
+/* Oyuncu listesi: puan rozeti için konum */
+.players li {
+  position: relative;
+}
+
 /* Lobi: oyuncu katılınca zıplar */
 .lobby-players li:not(.empty-slot) {
   animation: slideIn 0.35s cubic-bezier(0.3, 1.4, 0.6, 1);
@@ -159,9 +164,6 @@
 }
 
 /* Oyuncu listesi: bilen parlar, puan uçar */
-.players li {
-  position: relative;
-}
 .players li.guessed {
   animation: flash 0.9s ease-out;
 }

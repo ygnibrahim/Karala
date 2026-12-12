@@ -30,6 +30,9 @@ header {
   flex-wrap: wrap;
   margin-bottom: 8px;
 }
+a {
+  color: var(--accent);
+}
 header a {
   color: var(--accent);
   font-weight: 600;
@@ -84,7 +87,4 @@ th {
   background: #fff3bf;
   padding: 0 4px;
   border-radius: 4px;
-}
-a {
-  color: var(--accent);
 }

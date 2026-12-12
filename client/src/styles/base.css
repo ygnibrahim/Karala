@@ -100,13 +100,13 @@ textarea {
     opacity 0.2s;
   box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
 }
-.btn:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
-}
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+.btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
 }
 .btn-primary {
   background: var(--primary);
@@ -169,6 +169,15 @@ textarea {
   background: #fff;
   outline: none;
 }
+textarea {
+  resize: vertical;
+}
+/* Yazı yazılan alanlarda seçim ve kopyala/yapıştır çalışsın. */
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
 .input:focus,
 select:focus,
 textarea:focus {
@@ -177,9 +186,6 @@ textarea:focus {
 .input.insider {
   background: var(--ok-bg);
   border-color: #b7ebcd;
-}
-textarea {
-  resize: vertical;
 }
 
 .error {
@@ -204,13 +210,6 @@ textarea {
   width: 48px;
   height: 48px;
   font-weight: 800;
-}
-
-/* Yazı yazılan alanlarda seçim ve kopyala/yapıştır çalışsın. */
-input,
-textarea {
-  -webkit-user-select: text;
-  user-select: text;
 }
 
 img,

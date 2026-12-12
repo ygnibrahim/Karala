@@ -65,6 +65,8 @@
   padding: 3px 12px 3px 3px;
   font-weight: 700;
   cursor: pointer;
+  max-width: 100%;
+  min-width: 0;
 }
 .vote-option.chosen {
   border-color: var(--primary);
@@ -85,10 +87,6 @@
   }
 }
 
-.vote-option {
-  max-width: 100%;
-  min-width: 0;
-}
 .vote-name {
   overflow: hidden;
   text-overflow: ellipsis;
