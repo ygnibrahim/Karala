@@ -31,7 +31,7 @@ export function registerHandlers(io: IO, rooms: RoomManager): void {
     const enter = (target: Room, payload: unknown): AckResult => {
       const info = sanitizeJoin(payload);
       if (!info) return { ok: false, error: 'invalid' };
-      const result = target.join(socket, info.sessionId, info.name, info.avatar, info.lang);
+      const result = target.join(socket, info.sessionId, info.name, info.avatar, info.lang, info.recentWords);
       if (!result.ok) return result;
       if (room && room !== target && playerId) room.remove(playerId, socket);
       room = target;

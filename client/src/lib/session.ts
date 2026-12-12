@@ -1,4 +1,4 @@
-import { AVATAR_COLORS, AVATAR_FACES, type Avatar, SESSION_TOKEN_PATTERN } from '@shared';
+import { AVATAR_COLORS, AVATAR_FACES, type Avatar, LIMITS, SESSION_TOKEN_PATTERN } from '@shared';
 import { isStandalone } from './pwa';
 
 // Depolama gizli sekmede vs. kapalı olabilir; her erişimi korumaya al.
@@ -85,6 +85,22 @@ export function getActiveRoom(): string | null {
 
 export function setActiveRoom(code: string | null) {
   safeSet(sessionStore(), 'karala.room', code);
+}
+
+/** Bu cihazda son görülen kelimeler (en yeni sonda): yeni odada önce bunlar gösterilmesin diye sunucuya gider. */
+export function loadRecentWords(): string[] {
+  try {
+    const list = JSON.parse(safeGet(local, 'karala.recentWords') ?? '[]');
+    return Array.isArray(list) ? list.filter((w): w is string => typeof w === 'string').slice(-LIMITS.recentWords) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function rememberWord(word: string) {
+  const list = loadRecentWords().filter((w) => w !== word);
+  list.push(word);
+  safeSet(local, 'karala.recentWords', JSON.stringify(list.slice(-LIMITS.recentWords)));
 }
 
 /** Davet linkindeki ?oda=KOD parametresi. */

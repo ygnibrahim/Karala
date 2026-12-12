@@ -101,7 +101,19 @@ describe('sanitizeJoin', () => {
       name: 'Ayşe',
       avatar: { color: AVATAR_COLORS[2], face: AVATAR_FACES[3] },
       lang: 'tr',
+      recentWords: [],
     });
+  });
+
+  it('son görülen kelimeler listesini temizler ve sınırlar', () => {
+    const clean = sanitizeJoin({
+      sessionId: SESSION,
+      name: 'Ali',
+      recentWords: ['Kedi', 'kedi', 7, '', 'x'.repeat(41), ...Array.from({ length: 300 }, (_, i) => `k${i}`)],
+    });
+    expect(clean?.recentWords).toHaveLength(200);
+    expect(clean?.recentWords).not.toContain('x'.repeat(41));
+    expect(clean?.recentWords.at(-1)).toBe('k299');
   });
 
   it('dil bilgisini doğrular; İngilizce oyuncunun geçersiz adı "Player" olur', () => {

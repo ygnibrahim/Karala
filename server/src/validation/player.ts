@@ -9,6 +9,20 @@ export interface CleanJoin {
   avatar: Avatar;
   /** Oyuncunun arayüz dili (yeni odanın kelime dili için). */
   lang: Lang;
+  /** Cihazın son gördüğü kelimeler (temizlenmiş, sınırlı). Sadece tekrar etmesin diye kullanılır. */
+  recentWords: string[];
+}
+
+/** İstemcinin gönderdiği "son görülen kelimeler" listesi: bozuk öğeler atılır, sayı ve uzunluk sınırlanır. */
+function sanitizeRecentWords(input: unknown): string[] {
+  if (!Array.isArray(input)) return [];
+  const out = new Set<string>();
+  for (const w of input.slice(-LIMITS.recentWords * 2)) {
+    if (typeof w !== 'string' || w.length > LIMITS.recentWordLength) continue;
+    const clean = cleanText(w, LIMITS.recentWordLength).toLocaleLowerCase('tr');
+    if (clean) out.add(clean);
+  }
+  return [...out].slice(-LIMITS.recentWords);
 }
 
 export function sanitizeJoin(input: unknown): CleanJoin | null {
@@ -27,7 +41,7 @@ export function sanitizeJoin(input: unknown): CleanJoin | null {
   const color = typeof avatarIn.color === 'string' && AVATAR_COLORS.includes(avatarIn.color) ? avatarIn.color : AVATAR_COLORS[0];
   const face = typeof avatarIn.face === 'string' && AVATAR_FACES.includes(avatarIn.face) ? avatarIn.face : AVATAR_FACES[0];
 
-  return { sessionId: p.sessionId, name, avatar: { color, face }, lang };
+  return { sessionId: p.sessionId, name, avatar: { color, face }, lang, recentWords: sanitizeRecentWords(p.recentWords) };
 }
 
 export function sanitizeRoomCode(input: unknown): string | null {

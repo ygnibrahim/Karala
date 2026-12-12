@@ -95,4 +95,7 @@ export const LIMITS = {
   customWordLength: 30,
   customWordCount: 200,
   roomCodeLength: 5,
+  /** Cihazın hatırladığı, son görülen kelime sayısı (yeni odada önce bunlar gösterilmesin). */
+  recentWords: 200,
+  recentWordLength: 40,
 } as const;

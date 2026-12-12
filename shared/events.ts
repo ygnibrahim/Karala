@@ -24,6 +24,8 @@ export interface JoinPayload {
   code?: string;
   /** Oyuncunun arayüz dili: yeni odanın kelime dili buna göre başlar. */
   lang?: Lang;
+  /** Bu cihazda son görülen kelimeler: yeni kurulan odada da önce bunlar gösterilmesin. */
+  recentWords?: string[];
 }
 
 export type AckResult = { ok: true; code: string; playerId: string } | { ok: false; error: ErrorCode };

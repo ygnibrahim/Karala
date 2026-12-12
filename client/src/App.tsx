@@ -9,7 +9,9 @@ import {
   getActiveRoom,
   getSessionId,
   loadProfile,
+  loadRecentWords,
   type Profile,
+  rememberWord,
   roomFromUrl,
   saveProfile,
   setActiveRoom,
@@ -98,18 +100,22 @@ export default function App() {
       }
       socket
         .timeout(ACK_TIMEOUT_MS)
-        .emit('room:join', { ...loadProfile(), sessionId, code, lang: getLang() }, (err: Error | null, res?: AckResult) => {
-          if (!err && res?.ok) return handleAck(res);
-          if (err) return; // yanıt gelmedi: bağlantı geri gelince yeniden denenir
-          // Oda artık yok (ör. sunucu yeniden başladı): uyarı göstermeden ana ekrana dön.
-          setActiveRoom(null);
-          if (roomFromUrl() === code) {
-            setUrlRoom(null);
-            setInviteCode(null);
-          }
-          setRoom(null);
-          lastState.current = null;
-        });
+        .emit(
+          'room:join',
+          { ...loadProfile(), sessionId, code, lang: getLang(), recentWords: loadRecentWords() },
+          (err: Error | null, res?: AckResult) => {
+            if (!err && res?.ok) return handleAck(res);
+            if (err) return; // yanıt gelmedi: bağlantı geri gelince yeniden denenir
+            // Oda artık yok (ör. sunucu yeniden başladı): uyarı göstermeden ana ekrana dön.
+            setActiveRoom(null);
+            if (roomFromUrl() === code) {
+              setUrlRoom(null);
+              setInviteCode(null);
+            }
+            setRoom(null);
+            lastState.current = null;
+          },
+        );
     };
     const onDisconnect = () => setConnected(false);
     const onState = (s: RoomState) => {
@@ -132,6 +138,8 @@ export default function App() {
     };
     const onMessage = (m: ChatMessage) => {
       messageFx(m);
+      // Turun kelimesi açıklandı: bu cihaz hatırlasın, sonraki odalarda önce bu kelime gelmesin.
+      if (m.kind === 'system' && typeof m.vars?.word === 'string') rememberWord(m.vars.word);
       setMessages((list) => [...list.slice(-MAX_MESSAGES), m]);
     };
     // Odaya geri dönünce sunucu son herkese açık mesajları gönderir. Bağlantı kısa kopup döndüyse ekrandaki
@@ -184,7 +192,7 @@ export default function App() {
     leftRef.current = false;
     setBusy(true);
     setMessages([]);
-    const payload: JoinPayload = { ...profile, sessionId, code, lang: getLang() };
+    const payload: JoinPayload = { ...profile, sessionId, code, lang: getLang(), recentWords: loadRecentWords() };
     // Yanıt hiç gelmezse buton takılı kalmasın.
     socket
       .timeout(ACK_TIMEOUT_MS)

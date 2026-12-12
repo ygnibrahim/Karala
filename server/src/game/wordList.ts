@@ -109,7 +109,13 @@ export const WORDS: Record<string, string[]> = {
     feribot, vapur, kruvaziyer, sal, jet ski, bisiklet, tandem bisiklet, tek tekerlekli bisiklet, motosiklet,
     motor scooter, elektrikli scooter, kaykay, paten, kızak, at arabası, fayton, bebek arabası, alışveriş arabası,
     çöp kamyonu, kar küreme aracı, tank, yarış arabası, karavan, otobüs durağı, garaj, direksiyon, lastik,
-    tekerlek, kask, emniyet kemeri, plaka, uçak kanadı, çapa, dümen, sandal küreği, can yeleği
+    tekerlek, kask, emniyet kemeri, plaka, uçak kanadı, çapa, dümen, sandal küreği, can yeleği,
+    forklift, damperli kamyon, çekici, tır, cip, limuzin, yük treni, buharlı tren, lokomotif, vagon, gondol,
+    sürat teknesi, balıkçı teknesi, römorkör, yük gemisi, petrol tankeri, uçak gemisi, deniz uçağı, kargo uçağı,
+    üç tekerlekli bisiklet, golf arabası, kar motosikleti, go-kart, çift katlı otobüs, okul otobüsü, trafik ışığı,
+    trafik konisi, hız tümseği, köpek kızağı, deniz bisikleti, şişme bot, korna, silecek, far, dikiz aynası, egzoz,
+    bagaj, stepne, kriko, hız göstergesi, vites kolu, pervane, kokpit, iniş takımı, can simidi, kaptan şapkası,
+    kontak anahtarı, yol haritası
   `),
 
   spor: list(`
@@ -120,7 +126,13 @@ export const WORDS: Record<string, string[]> = {
     körebe, yakalamaç, seksek, misket, topaç, yoyo, uçurtma, top, futbol topu, basketbol potası, kale direği,
     file, raket, golf sopası, beyzbol sopası, boks eldiveni, kayak gözlüğü, madalya, kupa, podyum, düdüklü hakem,
     penaltı, gol, smaç, ofsayt, korner, taraftar, tribün, skor tabelası, kronometre, start çizgisi, bitiş çizgisi,
-    halat çekme, çuval yarışı, yumurta taşıma yarışı, sandalye kapmaca, top sektirmek, dripling, şut
+    halat çekme, çuval yarışı, yumurta taşıma yarışı, sandalye kapmaca, top sektirmek, dripling, şut,
+    yamaç paraşütü, rafting, su kayağı, rüzgar sörfü, triatlon, yüzme gözlüğü, bone, şnorkel, şınav, barfiks,
+    koşu bandı, dambıl, yoga, pilates, ısınma hareketleri, ter bandı, kaleci eldiveni, krampon, forma, gol sevinci,
+    rövaşata, frikik, kafa vuruşu, sarı kart, kırmızı kart, hakem düdüğü, taç atışı, üç sayılık atış, servis atmak,
+    langırt, minigolf, golf deliği, hedef tahtası, atlı cirit, kızak yarışı, kar topu savaşı, istop, yakan top,
+    mendil kapmaca, birdirbir, elim sende, trambolin, atlıkarınca, paten pisti, kaykay rampası, sırıkla atlama,
+    uzun atlama, yüksek atlama, cirit atma, engelli koşu
   `),
 
   vucut: list(`
@@ -130,7 +142,11 @@ export const WORDS: Record<string, string[]> = {
     etek, pantolon, şort, kot pantolon, eşofman, pijama, mayo, bikini, iç çamaşırı, çorap, ayakkabı, bot,
     çizme, sandalet, spor ayakkabı, topuklu ayakkabı, şapka, bere, kasket, eldiven, atkı, kravat, papyon,
     kemer, düğme, fermuar, cep, kapüşon, yaka, kol saati, yüzük, kolye, küpe, bilezik, taç, peruk, maske,
-    güneş gözlüğü, toka, saç bandı, örgü saç, at kuyruğu, kel kafa, kıvırcık saç, dişsiz gülüş
+    güneş gözlüğü, toka, saç bandı, örgü saç, at kuyruğu, kel kafa, kıvırcık saç, dişsiz gülüş,
+    göz kapağı, kulak memesi, burun deliği, avuç içi, bilek, kalça, sırt, bel, ense, şakak, kaburga, omurga,
+    akciğer, mide, kemik, parmak izi, gülümseme, hırka, yelek, smokin, gelinlik, takım elbise, galoş, salopet,
+    eşarp, şal, bandana, fular, broş, kol düğmesi, rozet, lens, diş teli, alçı, koltuk değneği, kulak tıkacı,
+    saç kurdelesi, örgü bere, yün eldiven, deri ceket, yağmur botu
   `),
 
   fantastik: list(`
@@ -141,7 +157,13 @@ export const WORDS: Record<string, string[]> = {
     sihirli lamba, altın yumurta, fasulye sırığı, cam ayakkabı, balkabağı arabası, kırmızı başlıklı kız,
     üç küçük domuz, kurbağa prens, uyuyan güzel, pamuk prenses, kibritçi kız, keloğlan, dev anası,
     zümrüdüanka, pegasus, minotor, tepegöz, deniz canavarı, kraken, dinozor, mağara adamı, ninja, samuray,
-    kovboy şapkası, gizli geçit, hazine haritası, kayıp şehir, büyülü orman, perili ev, şeker evi
+    kovboy şapkası, gizli geçit, hazine haritası, kayıp şehir, büyülü orman, perili ev, şeker evi,
+    elf, trol, goblin, kristal küre, büyü kitabı, sihirli fasulye, uçan süpürge, cadı şapkası, cadı kazanı,
+    büyücü asası, sihirli yüzük, görünmezlik pelerini, zaman makinesi, ışınlanma kapısı, ejderha yumurtası,
+    ejderha mağarası, taht, kristal saray, buz sarayı, buz kraliçesi, yeti, koca ayak, şahmeran, simurg, hidra,
+    sfenks, medusa, grifon, kanatlı aslan, peri tozu, yıldız tozu, uçan gemi, hayalet gemi, tahta bacak, göz bandı,
+    kanca el, hazine adası, altın para, mücevher, noel baba, uzay gemisi, süper güç, pinokyo, külkedisi, rapunzel,
+    çizmeli kedi, parmak çocuk, bremen mızıkacıları, uçan at, konuşan ağaç, sihirli kapı, ejderha avcısı
   `),
 
   teknoloji: list(`
@@ -151,7 +173,14 @@ export const WORDS: Record<string, string[]> = {
     uydu anteni, wifi, bluetooth, pil göstergesi, şifre, e-posta, emoji, video oyunu, internet, arama motoru,
     teleskop, mikroskop, deney tüpü, mıknatıs deneyi, ampul icadı, elektrik, şimşek çakması, güneş paneli,
     rüzgar türbini, pil şarjı, atom, molekül, dna, dişli çark, makine, motor, kaldıraç, makara, lazer,
-    hesap makinesi, barkod, karekod, robot kol, yapay zekâ, uzay istasyonu, ay aracı, mars, satürn, ekvator, termometre
+    hesap makinesi, barkod, karekod, robot kol, yapay zekâ, uzay istasyonu, ay aracı, mars, satürn, ekvator, termometre,
+    akıllı telefon, kablosuz kulaklık, taşınabilir şarj, web kamerası, projektör, akıllı tahta, 3d yazıcı, tarayıcı,
+    bulut depolama, modem, sinyal çubukları, gps, navigasyon cihazı, şarj istasyonu, robot köpek, insansı robot,
+    akıllı ev, akıllı ampul, güvenlik kamerası, parmak izi okuyucu, yüz tanıma, kilit ekranı, bildirim,
+    selfie çubuğu, tripod, hafıza kartı, sabit disk, işlemci, anakart, devre kartı, lehim makinesi, kod yazmak,
+    dokunmatik ekran, ekran görüntüsü, uygulama simgesi, yükleniyor simgesi, uzay teleskobu, mars gezgini,
+    kimya seti, periyodik tablo, volkan deneyi, elektrik devresi, röntgen, hologram, akıllı gözlük,
+    elektrikli araba, otomatik kapı, yürüyen merdiven, asansör, bankamatik
   `),
 
   muzik: list(`
@@ -160,7 +189,12 @@ export const WORDS: Record<string, string[]> = {
     konser, sahne, mikrofon sehpası, kulaklık takmak, plak, kaset, müzik kutusu, karaoke, rock yıldızı,
     rapçi, dj, opera, bale, tiyatro, perde arkası, kukla, maske takmak, sirk, palyaço burnu, resim sehpası,
     tuval, boya paleti, sulu boya, heykel yapmak, çömlek, origami, kolaj, karikatür, çizgi film, film şeridi,
-    patlamış mısır kovası, sinema bileti, kırmızı halı, ödül heykelciği, fotoğraf albümü, sergi, grafiti
+    patlamış mısır kovası, sinema bileti, kırmızı halı, ödül heykelciği, fotoğraf albümü, sergi, grafiti,
+    bateri, elektro gitar, bas gitar, ukulele, banjo, mandolin, kontrbas, klarnet, trombon, tuba, gong, kastanyet,
+    üçgen zil, çan, org, kaval, tulum çalgısı, kemençe, bendir, şövale, portre, otoportre, manzara resmi, mozaik,
+    vitray, ebru, hat sanatı, minyatür, seramik, karakalem, mürekkep hokkası, galeri, tango, vals, break dans,
+    sahne ışığı, alkış, nota sehpası, kayıt stüdyosu, plak çalar, konser bileti, sokak müzisyeni, tiyatro maskesi,
+    kukla tiyatrosu, gölge oyunu, pandomim, jonglör, ip cambazı, disko topu, dans pisti, müzikal, mızıkacı
   `),
 
   turkiye: list(`

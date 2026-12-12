@@ -54,10 +54,11 @@ describe('kelime seçimi', () => {
     expect(new Set([...first, ...second]).size).toBe(6);
   });
 
-  it('kelime kalmayınca listeyi sıfırlar', () => {
+  it('kelime kalmayınca en eski kullanılanları geri açar', () => {
     const used = new Set(['a1', 'a2']);
     expect(pickWords(['a1', 'a2', 'a3'], used, 3)).toHaveLength(3);
-    expect(used.size).toBe(0);
+    // Gösterilen üç kelime artık kullanılmış sayılır.
+    expect([...used].sort()).toEqual(['a1', 'a2', 'a3']);
   });
 
   it('"sadece özel kelimeler" modunda yalnız özel kelimeler kullanılır', () => {

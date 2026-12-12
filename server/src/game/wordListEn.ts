@@ -87,7 +87,13 @@ const categories: Record<string, string[]> = {
     tank, jeep, van, limousine, race car, monster truck, bulldozer, crane, forklift, garbage truck,
     school bus, double decker bus, tricycle, unicycle, roller skates, spaceship, flying saucer, glider,
     parachute, raft, gondola, steam train, horse cart, tow truck, cement mixer, pickup truck, minivan,
-    golf cart, go kart, paraglider, hovercraft, cruise ship, pirate ship, rowboat, motorboat, airship
+    golf cart, go kart, paraglider, hovercraft, cruise ship, pirate ship, rowboat, motorboat, airship,
+    excavator, dump truck, ice cream truck, food truck, camper van, cargo ship, tugboat, fishing boat, speedboat,
+    aircraft carrier, seaplane, cargo plane, jet plane, propeller plane, steam engine, freight train, bullet train,
+    monorail, electric scooter, mountain bike, tandem bike, dog sled, rickshaw, traffic cone, speed bump,
+    parking lot, crosswalk, steering wheel, seat belt, license plate, windshield wiper, headlight, rearview mirror,
+    spare tire, car jack, speedometer, gear stick, propeller, cockpit, landing gear, life jacket, lifebuoy, pier,
+    captain's hat, car key, road map
   `),
 
   spor: list(`
@@ -97,7 +103,13 @@ const categories: Record<string, string[]> = {
     weightlifting, dumbbell, treadmill, chess, checkers, dice, playing cards, puzzle, kite, yo-yo, frisbee,
     hula hoop, jump rope, see-saw, swing, slide, merry-go-round, roller coaster, ferris wheel, bowling pin,
     dartboard, pool table, video game, joystick, hide and seek, tag, tug of war, sack race, goalkeeper,
-    goal, whistle, scoreboard, finish line, gold medal, podium, helmet, net, racket, ball, baseball bat, puck
+    goal, whistle, scoreboard, finish line, gold medal, podium, helmet, net, racket, ball, baseball bat, puck,
+    soccer ball, rugby ball, tennis ball, golf ball, volleyball net, basketball hoop, hockey stick, golf club,
+    ski goggles, swim goggles, snorkel, diving mask, windsurfing, water skiing, rafting, paragliding, rock climbing,
+    skydiving, triathlon, push-ups, pull-ups, jumping jacks, sit-ups, warm-up, sweatband, goalkeeper gloves, cleats,
+    jersey, penalty kick, bicycle kick, header, yellow card, red card, cheerleader, pom-poms, stopwatch,
+    starting line, relay race, pole vault, shot put, boxing ring, sumo, foosball, mini golf, air hockey,
+    snowball fight, skate park, skateboard ramp, egg and spoon race
   `),
 
   vucut: list(`
@@ -106,7 +118,11 @@ const categories: Record<string, string[]> = {
     muscle, fingernail, freckles, dimple, wrist, ankle, heel, chin, cheek, forehead, shirt, t-shirt, pants,
     shorts, skirt, dress, jacket, coat, sweater, hoodie, scarf, gloves, mittens, boots, sneakers, sandals,
     slippers, high heels, cap, beanie, belt, tie, suit, pajamas, swimsuit, bikini, raincoat, apron, vest,
-    earrings, bracelet, watch strap, headband, ponytail, braid, wig, tattoo, mask, uniform, overalls
+    earrings, bracelet, watch strap, headband, ponytail, braid, wig, tattoo, mask, uniform, overalls,
+    eyelid, earlobe, nostril, palm, hip, waist, spine, ribs, lungs, stomach, fingerprint, smile, frown, wink,
+    sneeze, yawn, cardigan, tuxedo, wedding dress, flip-flops, rain boots, beret, top hat, cowboy hat, bandana,
+    shawl, brooch, cufflinks, badge, contact lens, braces, cast, crutches, earplugs, hair ribbon, leather jacket,
+    turtleneck, polo shirt, denim jacket, sweatpants, leggings, socks, tights
   `),
 
   fantastik: list(`
@@ -116,7 +132,13 @@ const categories: Record<string, string[]> = {
     superhero, cape, robot, alien, ufo, time machine, invisibility cloak, sword, shield, armor, dungeon,
     tower princess, frog prince, gingerbread house, beanstalk, glass slipper, pumpkin carriage, magic mirror,
     sea monster, yeti, bigfoot, cyclops, minotaur, kraken, leprechaun, pot of gold, tooth fairy, santa claus,
-    reindeer sleigh, easter bunny, jack-o'-lantern, mummy, skeleton king, sorcerer, knight in armor
+    reindeer sleigh, easter bunny, jack-o'-lantern, mummy, skeleton king, sorcerer, knight in armor,
+    witch hat, wizard staff, magic ring, magic beans, flying broom, dragon egg, dragon cave, throne, crown jewels,
+    ice palace, snow queen, crystal palace, hydra, sphinx, medusa, winged lion, fairy dust, stardust, ghost ship,
+    flying ship, peg leg, eye patch, hook hand, treasure island, gold coins, gems, superpower, pinocchio,
+    cinderella, rapunzel, puss in boots, little red riding hood, three little pigs, sleeping beauty, snow white,
+    talking tree, magic door, secret passage, enchanted forest, dragon slayer, royal crest, portal, teleporter,
+    ray gun, jetpack, giant beanstalk
   `),
 
   teknoloji: list(`
@@ -126,7 +148,13 @@ const categories: Record<string, string[]> = {
     solar panel, wind turbine, electricity, circuit, robot arm, artificial intelligence, email, wifi,
     password, cloud storage, bug, website, app, emoji, selfie stick, power bank, light saber, laser,
     hologram, telescope dish, space station, rover, lab coat, beaker, periscope, thermometer, x-ray,
-    barcode, qr code, vending machine, atm, escalator, elevator, traffic light, robot vacuum, electric car
+    barcode, qr code, vending machine, atm, escalator, elevator, traffic light, robot vacuum, electric car,
+    wireless earbuds, webcam, projector, smart board, scanner, server, modem, signal bars, gps, navigation device,
+    charging station, robot dog, humanoid robot, smart home, smart bulb, security camera, fingerprint scanner,
+    face recognition, lock screen, notification, tripod, memory card, hard drive, processor, motherboard,
+    circuit board, soldering iron, coding, touch screen, screenshot, app icon, loading icon, space telescope,
+    mars rover, chemistry set, periodic table, volcano experiment, electric circuit, smart glasses, automatic door,
+    video call, cable, satellite dish, walkie-talkie, digital camera, e-reader
   `),
 
   muzik: list(`
@@ -136,7 +164,13 @@ const categories: Record<string, string[]> = {
     karaoke, record player, cassette, radio, jukebox, metronome, sheet music, opera, ballet, painting easel,
     palette, sculpture, statue of liberty, mona lisa, museum painting, photograph, film camera, movie,
     popcorn bucket, theater mask, puppet, puppet show, origami, pottery, graffiti, comic book, cartoon,
-    portrait, landscape painting, crayons box, sketchbook, stage, spotlight, applause, red carpet, ticket
+    portrait, landscape painting, crayons box, sketchbook, stage, spotlight, applause, red carpet, ticket,
+    drum kit, bass guitar, mandolin, double bass, viola, oboe, bassoon, french horn, gong, castanets, organ,
+    synthesizer, keyboard piano, bongos, didgeridoo, recorder, kazoo, music box, baton, self-portrait, still life,
+    mosaic, stained glass, marbling art, calligraphy, watercolor, oil painting, charcoal drawing, clay, ink bottle,
+    art gallery, tango, waltz, break dance, tap dance, ballerina, whistling, music stand, recording studio,
+    vinyl record, concert ticket, street musician, mime, tightrope walker, circus tent, clown nose, musical,
+    mixing desk
   `),
 
   turkiye: list(`
@@ -146,7 +180,12 @@ const categories: Record<string, string[]> = {
     cappadocia, fairy chimneys, hot air balloon ride, pamukkale, ephesus, troy horse, mount ararat,
     istanbul ferry, seagull and simit, tulip, nazar, tea glass, backgammon, okey tiles, street cat,
     shadow puppet, karagoz, nasreddin hodja, red flag, crescent and star, kebab shop, turkish ice cream,
-    pomegranate, hazelnut, apricot, fig
+    pomegranate, hazelnut, apricot, fig,
+    menemen, manti, gozleme, iskender kebab, kokorec, midye dolma, kumpir, simit cart, chestnut seller, corn seller,
+    tea house, samovar, coffee pot, copper pot, prayer beads, turkish flag, ataturk mausoleum, topkapi palace,
+    galata bridge, princes islands, sumela monastery, mount nemrut, black sea, aegean sea, olive tree,
+    tulip festival, zeybek dance, halay dance, ottoman sultan, shadow theater, mehter band, sunflower seeds,
+    roasted chestnuts, henna night
   `),
 };
 

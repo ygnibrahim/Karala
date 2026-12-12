@@ -42,7 +42,7 @@ import { gameOverNote } from './results';
 import { DRAWER_POINTS_PER_GUESS, guessPoints } from './scoring';
 import { TeamRaceGame } from './TeamRaceGame';
 import { TelephoneGame } from './TelephoneGame';
-import { categoryOf, pickWords, wordPool } from './wordPicker';
+import { categoryOf, isKnownWord, pickWords, wordPool } from './wordPicker';
 
 export type IO = Server<ClientToServer, ServerToClient>;
 export type GameSocket = Socket<ClientToServer, ServerToClient>;
@@ -101,6 +101,10 @@ export class Room {
   private teamOf = new Map<string, TeamId>();
   /** Takım skorları: oyun sürerken ve oyun sonu ekranında. */
   private teamScore: Record<TeamId, number> = { red: 0, blue: 0 };
+  /**
+   * Bu odada gösterilmiş kelimeler (en eski başta). Yeni oyunda sıfırlanmaz: aynı grup art arda oynayınca
+   * kelimeler tekrar etmesin. Havuz bitince en eskiler geri açılır (bkz. pickWords).
+   */
   private usedWords = new Set<string>();
   private turnGains: Record<string, number> = {};
   private turnResult: TurnResult | null = null;
@@ -139,7 +143,7 @@ export class Room {
   }
 
   /** Oyuncuyu odaya ekler ya da aynı oturum anahtarıyla gelen oyuncuyu yeniden bağlar. */
-  join(socket: GameSocket, sessionId: string, name: string, avatar: Avatar, lang?: Lang): JoinResult {
+  join(socket: GameSocket, sessionId: string, name: string, avatar: Avatar, lang?: Lang, recentWords: string[] = []): JoinResult {
     // Yeni odanın kelime dili, odayı kuranın arayüz diliyle başlar (oda sahibi lobide değiştirebilir).
     if (this.players.length === 0 && lang) this.settings.language = lang;
     if (this.banned.has(sessionId)) return { ok: false, error: 'banned' };
@@ -190,6 +194,7 @@ export class Room {
       this.system('joined', { name });
     }
 
+    this.rememberSeen(recentWords);
     if (!this.hostId || !this.findPlayer(this.hostId)) this.hostId = player.id;
     // Oda sahibi bekleme süresinden sonra hâlâ yoksa ve o sırada kimse bağlı değildiyse, dönen oyuncu devralır.
     else this.reassignHost();
@@ -197,6 +202,15 @@ export class Room {
     this.broadcastState();
     this.sendPrivateState(socket, player);
     return { ok: true, playerId: player.id };
+  }
+
+  /**
+   * Oyuncunun cihazında son görülen kelimeler en eski "kullanılmış" kelimeler olarak eklenir: yeni kurulan
+   * odada önce taze kelimeler gelir, havuz bitince ilk geri açılanlar da bunlar olur.
+   */
+  private rememberSeen(words: string[]): void {
+    const known = words.filter((w) => !this.usedWords.has(w) && (isKnownWord(w) || this.settings.customWords.includes(w)));
+    if (known.length > 0) this.usedWords = new Set([...known, ...this.usedWords]);
   }
 
   /** Klasik oyun sürerken gelen (ya da geri dönen) oyuncu, bu turda çizmediyse çizim sırasına eklenir. */
@@ -407,7 +421,6 @@ export class Room {
       this.startTeams();
       return;
     }
-    this.usedWords.clear();
     this.round = 1;
     this.queue = this.connectedPlayers.map((p) => p.id);
     this.drewThisRound.clear();
@@ -747,7 +760,7 @@ export class Room {
           if (this.telephone) this.phase = this.telephone.phase === 'play' ? 'telephone' : 'reveal';
           this.broadcastState();
         },
-        randomPrompt: () => randomItem(wordPool(this.settings)),
+        randomPrompt: () => pickWords(wordPool(this.settings), this.usedWords, 1)[0],
         finished: (laughs) => this.endTelephone(laughs),
       },
     );
@@ -802,7 +815,6 @@ export class Room {
     this.stopTicker();
     this.round = 1;
     this.drawerId = null;
-    this.usedWords.clear();
     this.phase = 'impostor';
     this.impostor = new ImpostorGame(
       this.connectedPlayers.map((p) => p.id),
@@ -905,7 +917,6 @@ export class Room {
     }
     this.stopTicker();
     this.drawerId = null;
-    this.usedWords.clear();
     this.canvas.reset();
     this.teamScore = { red: 0, blue: 0 };
     this.phase = 'teams';
