@@ -13,7 +13,7 @@ Kim ne yapar: 👤 = sen (hesap, ödeme, kimlik, onay düğmeleri), 🤖 = Claud
 ## 1. Play Console hesabı 👤
 
 1. <https://play.google.com/console> → kendi Google hesabınla gir.
-2. Hesap türü: **Kişisel** (şirket gerekmez). Geliştirici adı: `İbrahim Yeğen` ya da `Çizbil`.
+2. Hesap türü: **Kişisel** (şirket gerekmez). Geliştirici adı: kendi adın ya da `Çizbil`.
 3. Kimlik doğrulama + 25 $ tek seferlik ücret.
 4. Android telefon doğrulaması isteyebilir (Play Console uygulaması). Telefonun iPhone ise bir
    arkadaşın/ailenin Android telefonunda kendi hesabınla giriş yapıp doğrulayabilirsin.
@@ -33,7 +33,7 @@ New-Item -ItemType Directory -Force "$env:USERPROFILE\cizbil-anahtar"
 & "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -v -keystore "$env:USERPROFILE\cizbil-anahtar\cizbil-upload.jks" -alias cizbil -keyalg RSA -keysize 2048 -validity 10000
 ```
 
-Sorulan ad/kuruluş sorularına istediğini yazabilirsin (ör. ad: İbrahim Yeğen, ülke kodu: TR).
+Sorulan ad/kuruluş sorularına istediğini yazabilirsin (ör. kendi adın, ülke kodu: TR).
 
 Sonra `client/android/keystore.properties.example` dosyasını aynı klasöre `keystore.properties` adıyla
 kopyala ve şifreleri doldur. Bu dosya `.gitignore`'da; asla GitHub'a gitmez.
@@ -67,7 +67,7 @@ Play Console → **Uygulama oluştur**:
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Gizlilik politikası**            | `https://karala.onrender.com/gizlilik.html`                                                                                                                                                                                      |
 | **Uygulama erişimi**               | Tüm işlevler kısıtlama olmadan kullanılabilir. Not ekle: _"No login. To test multiplayer: tap 'Oda Kur' (Create room), then open the invite link https://karala.onrender.com/?oda=CODE on a second device or browser and join."_ |
-| **Reklamlar**                      | Hayır, reklam içermiyor                                                                                                                                                                                                          |
+| **Reklamlar**                      | Şu an Hayır. Reklam eklenen sürümde **Evet** yapılır (bkz. Veri güvenliği altındaki reklam notu).                                                                                                                                |
 | **İçerik derecelendirmesi**        | Kategori: Oyun. Şiddet / cinsellik / küfür / uyuşturucu / kumar: **Hayır**. _Kullanıcılar etkileşime girebilir mi / içerik paylaşabilir mi?_ **Evet** (sohbet ve çizim). Konum paylaşımı: Hayır. Dijital satın alma: Hayır.      |
 | **Hedef kitle**                    | **13–15, 16–17, 18+** (13 yaş altını işaretleme: çocuk kategorisi kuralları çok ağır). "Çocuklara hitap ediyor mu?" → Hayır, mağaza sayfası çocuklara yönelik değil.                                                             |
 | **Haber uygulaması**               | Hayır                                                                                                                                                                                                                            |
@@ -88,9 +88,14 @@ Play Console → **Uygulama oluştur**:
 
 Diğer her şey (konum, e-posta, telefon, kişiler, fotoğraf, cihaz kimliği, finans, sağlık, tarama
 geçmişi, analiz, reklam kimliği): **Toplanmıyor**.
-"Paylaşılıyor: Hayır" doğru: barındırma sağlayıcısı (Render) Google'ın tanımında "hizmet sağlayıcı"
-sayılır, paylaşım değildir. Odadaki oyuncuların birbirini görmesi de kullanıcının kendi isteğiyle
-yaptığı aktarım sayılır.
+
+> **Reklam eklenince:** Bu form, "Reklamlar" beyanı ve gizlilik sayfaları (`gizlilik.html`, `privacy.html`)
+> reklamlı sürüm yüklenmeden önce güncellenir. Reklam sağlayıcıları genelde cihaz/reklam kimliği ve yaklaşık
+> konum toplar ve bunları reklam amacıyla paylaşır; formda bu satırlar "Toplanıyor + Paylaşılıyor, amaç: Reklam
+> veya pazarlama" olur. Kesin liste, seçilen sağlayıcının kendi Play veri güvenliği belgesinden alınır.
+> "Paylaşılıyor: Hayır" doğru: barındırma sağlayıcısı (Render) Google'ın tanımında "hizmet sağlayıcı"
+> sayılır, paylaşım değildir. Odadaki oyuncuların birbirini görmesi de kullanıcının kendi isteğiyle
+> yaptığı aktarım sayılır.
 
 ## 6. Mağaza sayfası 👤🤖
 
@@ -117,7 +122,7 @@ Metinler ve görseller: [`listing.md`](listing.md), dosyalar `store/assets/` iç
   oynanıyordu, Android kullananları kapalı teste davet ettim.
 - **Test sırasında ne öğrendin, ne değişti?** (Gerçek geri bildirimleri yaz: ör. "klavye açılınca
   tuval küçülüyordu, düzelttik", "puanlar yüksekti, sıralı puana geçtik".)
-- **Uygulama kime yönelik, neden ilgi görecek?** Arkadaş grupları için hesap gerektirmeyen, reklamsız,
+- **Uygulama kime yönelik, neden ilgi görecek?** Arkadaş grupları için hesap gerektirmeyen,
   Türkçe kelimeli bir çiz-tahmin et oyunu; 4 farklı mod.
 - **Üretime hazır mı?** Evet; test boyunca kritik hata kalmadı.
 

@@ -6,7 +6,7 @@ export default defineConfig({
     alias: { '@shared': fileURLToPath(new URL('./shared/index.ts', import.meta.url)) },
   },
   test: {
-    include: ['server/test/**/*.test.ts', 'shared/**/*.test.ts'],
+    include: ['server/test/**/*.test.ts', 'shared/**/*.test.ts', 'client/src/**/*.test.ts'],
     environment: 'node',
     testTimeout: 10_000,
     // Bağlantı kopma testlerinde gerçek süreleri (2 dk, 10 sn) beklememek için.

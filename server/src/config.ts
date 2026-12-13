@@ -151,11 +151,6 @@ export const MODERATION = {
   minReportsForAutoKick: 2,
   /** Bildirime bağlam olarak eklenen son mesaj sayısı. */
   recentMessages: 8,
-  /**
-   * İsteğe bağlı: bildirimlerin gönderileceği adres (ör. Discord/Slack webhook). Boşsa sadece sunucu
-   * kaydına yazılır. Render'da ortam değişkeni olarak tanımlanır; asla koda yazılmaz.
-   */
-  reportWebhookUrl: process.env.REPORT_WEBHOOK_URL?.trim() || null,
 } as const;
 
 /** İpucu harflerinin açıldığı süre oranları. */

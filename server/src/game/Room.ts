@@ -290,7 +290,7 @@ export class Room {
   }
 
   /**
-   * Bir oyuncuyu bildirir. Kayıt sunucu günlüğüne (ve varsa webhook'a) gider. Odadaki diğer oyuncuların
+   * Bir oyuncuyu bildirir. Kayıt sadece sunucu günlüğüne gider. Odadaki diğer oyuncuların
    * yarısı aynı kişiyi bildirirse kişi odadan çıkarılır ve geri giremez.
    */
   report(reporterId: string, targetId: string, reason: ReportReason): void {

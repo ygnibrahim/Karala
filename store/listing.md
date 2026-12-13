@@ -12,7 +12,7 @@ Play Console → **Mağazada görünüm → Ana mağaza girişi**. Varsayılan d
 **Kısa açıklama** (80):
 
 ```
-Arkadaşlarınla çiz, tahmin et, kahkahayı bas! Hesap yok, reklam yok.
+Arkadaşlarınla çiz, tahmin et, kahkahayı bas! Hesap gerekmez.
 ```
 
 **Tam açıklama** (4000):
@@ -39,7 +39,6 @@ Oda kur, linki ya da QR kodu arkadaşlarına gönder, saniyeler içinde oyuna ba
 
 🔒 GİZLİLİĞİNE SAYGI
 • Hesap açmak, e-posta ya da telefon numarası vermek yok
-• Reklam yok, takip yok, analiz aracı yok
 • Takma adın, sohbetin ve çizimlerin sadece oyun sürerken tutulur; oda kapanınca silinir
 • Küfür filtresi; oyuncuları sessize alma, bildirme ve oda sahibinin oyuncu çıkarması
 
@@ -61,7 +60,7 @@ Arkadaş toplantıları, aile akşamları, okul arası ya da uzaktaki arkadaşla
 **Short description** (80):
 
 ```
-Draw, guess and laugh with your friends! No account, no ads.
+Draw, guess and laugh with your friends! No account needed.
 ```
 
 **Full description** (4000):
@@ -88,7 +87,6 @@ Create a room, send the link or QR code to your friends and start playing in sec
 
 🔒 RESPECTS YOUR PRIVACY
 • No account, no email, no phone number
-• No ads, no tracking, no analytics
 • Your nickname, chat and drawings are only kept while the game runs and are deleted when the room closes
 • Profanity filter; mute, report, and the host can remove players
 

@@ -46,7 +46,7 @@ export const tr = {
   'home.addToHome': '📲 Ana ekrana ekle',
   'home.iosHelp': "Safari'de alttaki Paylaş ⬆️ butonuna dokun, sonra Ana Ekrana Ekle'yi seç.",
   'home.privacy': 'Gizlilik ve KVKK',
-  'home.privacyNote': 'Hesap yok, reklam yok, takip yok.',
+  'home.privacyNote': 'Hesap gerekmez, hemen oyna.',
   'home.deleteData': 'Bu cihazdaki bilgilerimi sil',
   'home.deleteConfirm': 'Takma adın, avatarın ve tercihlerin bu cihazdan silinsin mi?',
 
