@@ -16,7 +16,7 @@
     "android:bundle": "tsc --noEmit && vite build --mode android && cap sync android && node scripts/gradle.mjs bundleRelease"
   },
   "dependencies": {
-    "@capacitor/android": "^8.6.2",
+    "@capacitor/android": "^9.1.0",
     "@capacitor/app": "8.1.2",
     "@capacitor/core": "^8.6.2",
     "@capacitor/ios": "8.6.2",
