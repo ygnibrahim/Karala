@@ -65,8 +65,8 @@ Play Console → **Uygulama oluştur**:
 
 | Form                               | Cevap                                                                                                                                                                                                                            |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Gizlilik politikası**            | `https://karala.onrender.com/gizlilik.html`                                                                                                                                                                                      |
-| **Uygulama erişimi**               | Tüm işlevler kısıtlama olmadan kullanılabilir. Not ekle: _"No login. To test multiplayer: tap 'Oda Kur' (Create room), then open the invite link https://karala.onrender.com/?oda=CODE on a second device or browser and join."_ |
+| **Gizlilik politikası**            | `https://cizbil.com/gizlilik.html`                                                                                                                                                                                      |
+| **Uygulama erişimi**               | Tüm işlevler kısıtlama olmadan kullanılabilir. Not ekle: _"No login. To test multiplayer: tap 'Oda Kur' (Create room), then open the invite link https://cizbil.com/?oda=CODE on a second device or browser and join."_ |
 | **Reklamlar**                      | Şu an Hayır. Reklam eklenen sürümde **Evet** yapılır (bkz. Veri güvenliği altındaki reklam notu).                                                                                                                                |
 | **İçerik derecelendirmesi**        | Kategori: Oyun. Şiddet / cinsellik / küfür / uyuşturucu / kumar: **Hayır**. _Kullanıcılar etkileşime girebilir mi / içerik paylaşabilir mi?_ **Evet** (sohbet ve çizim). Konum paylaşımı: Hayır. Dijital satın alma: Hayır.      |
 | **Hedef kitle**                    | **13–15, 16–17, 18+** (13 yaş altını işaretleme: çocuk kategorisi kuralları çok ağır). "Çocuklara hitap ediyor mu?" → Hayır, mağaza sayfası çocuklara yönelik değil.                                                             |
@@ -136,7 +136,7 @@ Onay gelince **Üretim → Sürüm oluştur** → aynı (ya da daha yeni) `.aab`
 ### Sık karşılaşılanlar
 
 - **"Hedef API düzeyi"** uyarısı: `targetSdkVersion = 36`, güncel; sorun yok.
-- **Uygulama sunucuya bağlanamıyor:** paket `client/.env.android` ile `https://karala.onrender.com`'a
+- **Uygulama sunucuya bağlanamıyor:** paket `client/.env.android` ile `https://cizbil.com`'a
   bağlanır. Render ücretsiz planda ilk açılış 30–60 sn sürebilir (sunucu uyanıyor).
 - **İnceleme reddi "işlevsellik eksik":** inceleyen tek cihazda çok oyunculu test edemediyse
   "Uygulama erişimi" notundaki talimatı kontrol et.

@@ -48,8 +48,8 @@ Arkadaş toplantıları, aile akşamları, okul arası ya da uzaktaki arkadaşla
 **Kategori:** Oyun → **Kelime** (alternatif: Parti oyunu varsa o)
 **Etiketler:** Çizim, Çok oyunculu, Parti, Kelime
 **İletişim e-postası:** `cizbiloyun@gmail.com`
-**Web sitesi:** `https://karala.onrender.com`
-**Gizlilik politikası:** `https://karala.onrender.com/gizlilik.html`
+**Web sitesi:** `https://cizbil.com`
+**Gizlilik politikası:** `https://cizbil.com/gizlilik.html`
 
 ---
 
@@ -93,7 +93,7 @@ Create a room, send the link or QR code to your friends and start playing in sec
 Perfect for parties, family nights, school breaks or playing over a video call. Grab your pencil: draw it, guess it! ✏️
 ```
 
-**Privacy policy:** `https://karala.onrender.com/privacy.html`
+**Privacy policy:** `https://cizbil.com/privacy.html`
 
 ---
 
