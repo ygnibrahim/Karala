@@ -14,3 +14,6 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "24"
+      # GET /stats anahtarı (anonim kullanım özeti). Değeri Render panelinden girilir, depoya yazılmaz.
+      - key: STATS_TOKEN
+        sync: false

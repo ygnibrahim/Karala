@@ -1,4 +1,5 @@
 // HTTP + Socket.IO sunucusunu kurar. Dinlemeye başlamaz: bunu index.ts (ya da testler) yapar.
+import { timingSafeEqual } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { createServer, type Server as HttpServer } from 'node:http';
 import { sep } from 'node:path';
@@ -7,21 +8,45 @@ import type { ClientToServer, ServerToClient } from '@shared';
 import express from 'express';
 import helmet from 'helmet';
 import { Server } from 'socket.io';
-import { CORS_ORIGINS, IS_HOSTED, SERVER_LIMITS, VERSION } from './config';
+import { CORS_ORIGINS, IS_HOSTED, SERVER_LIMITS, STATS_TOKEN, VERSION } from './config';
 import type { IO } from './game/Room';
 import { RoomManager } from './game/RoomManager';
 import { registerHandlers } from './socket/registerHandlers';
+import { UsageStats } from './stats/UsageStats';
 
 export interface KaralaServer {
   httpServer: HttpServer;
   io: IO;
   rooms: RoomManager;
+  stats: UsageStats;
   close(): Promise<void>;
 }
 
 const CLIENT_DIST = fileURLToPath(new URL('../../client/dist', import.meta.url));
 
-export function createKaralaServer({ serveClient = true } = {}): KaralaServer {
+export interface ServerOptions {
+  serveClient?: boolean;
+  /** Anonim kullanım sayacı (testlerde sahte saat/log verilebilir). */
+  stats?: UsageStats;
+  /** /stats anahtarı; null ise /stats 404 döner. */
+  statsToken?: string | null;
+}
+
+/** Gün bitişini olay gelmese de yakalamak için sayaç bu aralıkla kontrol edilir. */
+const STATS_TICK_MS = 60_000;
+
+/** Bearer anahtarını sabit sürede karşılaştırır (zamanlama ile tahmin edilmesin). */
+function tokenMatches(header: string | undefined, token: string): boolean {
+  const given = Buffer.from(header?.startsWith('Bearer ') ? header.slice(7).trim() : '');
+  const expected = Buffer.from(token);
+  return given.length === expected.length && timingSafeEqual(given, expected);
+}
+
+export function createKaralaServer({
+  serveClient = true,
+  stats = new UsageStats(),
+  statsToken = STATS_TOKEN,
+}: ServerOptions = {}): KaralaServer {
   const app = express();
   app.disable('x-powered-by');
   app.use(
@@ -55,12 +80,28 @@ export function createKaralaServer({ serveClient = true } = {}): KaralaServer {
     cors: { origin: CORS_ORIGINS?.length ? CORS_ORIGINS : true },
     maxHttpBufferSize: SERVER_LIMITS.maxMessageBytes,
   });
-  const rooms = new RoomManager(io);
-  registerHandlers(io, rooms);
+  const rooms = new RoomManager(io, stats);
+  registerHandlers(io, rooms, stats);
+  const statsTimer = setInterval(() => stats.rollover(), STATS_TICK_MS);
+  statsTimer.unref();
 
   // Barındırma servisinin "sunucu ayakta mı?" kontrolü.
   app.get('/health', (_req, res) => {
     res.json({ ok: true, version: VERSION, rooms: rooms.size });
+  });
+
+  // Anonim günlük kullanım özeti (sadece toplam sayılar). Anahtar tanımlı değilse adres yokmuş gibi davranır.
+  app.get('/stats', (req, res) => {
+    if (!statsToken) {
+      res.status(404).end();
+      return;
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    if (!tokenMatches(req.get('authorization'), statsToken)) {
+      res.status(401).json({ error: 'unauthorized' });
+      return;
+    }
+    res.json({ timeZone: 'Europe/Istanbul', today: stats.today(), days: stats.days() });
   });
 
   // Derlenmiş istemciyi de aynı adresten sun.
@@ -83,9 +124,13 @@ export function createKaralaServer({ serveClient = true } = {}): KaralaServer {
     httpServer,
     io,
     rooms,
+    stats,
     async close() {
+      clearInterval(statsTimer);
       rooms.closeAll();
       await io.close();
+      // Kapanan bağlantıların oturum süreleri yazıldıktan sonra günün yarım özetini loga bırak.
+      stats.flush();
     },
   };
 }
