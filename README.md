@@ -112,7 +112,8 @@ Kontrollerden biri kırmızıysa ya da onay verilmezse canlı site eski sürümd
 
 - Gizlilik politikası ve KVKK aydınlatma metni: `/gizlilik` (TR) ve `/privacy` (EN), yani https://cizbil.com/gizlilik. Kaynak: `client/public/gizlilik.html`, `privacy.html`. Mağaza sayfalarına bu adresler yazılır.
 - Metinlerdeki **[sarı yer tutucular]** (veri sorumlusu adı, iletişim e-postası) mağazaya çıkmadan önce doldurulmalı.
-- Şu an hesap, çerez, reklam ya da analiz aracı yok (reklam ileride eklenecek; vaat olarak yazılmaz). Sohbet ve çizimler sadece bellekte, oda kapanınca silinir. Yazı tipi kendi sunucumuzdan gelir; üçüncü taraf kaynak kullanılmaz (CSP testi bunu denetler).
+- Şu an hesap, çerez, reklam ya da üçüncü taraf analiz aracı yok (reklam ileride eklenecek; vaat olarak yazılmaz).
+- Anonim kullanım istatistiği: sunucu sadece günlük toplamları tutar (oturum, oda, oyun ve mod sayısı, toplam/ortalama oturum süresi, aynı anda en fazla oyuncu); ad, IP, kimlik tutulmaz. Gün Europe/Istanbul saatine göredir. Her gün sonunda ve sunucu kapanırken Render loglarına `[stats] {...}` satırı yazılır (aramada `[stats]`). Yayın günün ortasında olursa aynı tarihli iki satır çıkar: sayılar toplanır, `peakConcurrent` için büyüğü alınır. Anlık özet: `curl -H "Authorization: Bearer <STATS_TOKEN>" https://cizbil.com/stats` (anahtar Render → Environment → `STATS_TOKEN`; tanımlı değilse adres 404 döner). Sohbet ve çizimler sadece bellekte, oda kapanınca silinir. Yazı tipi kendi sunucumuzdan gelir; üçüncü taraf kaynak kullanılmaz (CSP testi bunu denetler).
 - Ana ekrandaki "Bu cihazdaki bilgilerimi sil" bağlantısı, cihazda tutulan profili ve tercihleri siler.
 - Veri işleme değişirse (yeni veri, analiz aracı, reklam vb.) bu iki sayfa da güncellenmeli.
 

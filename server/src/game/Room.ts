@@ -13,6 +13,7 @@ import {
   type ErrorCode,
   GAME_MODES,
   type GalleryItem,
+  type GameMode,
   type Lang,
   LIMITS,
   type MessageKey,
@@ -130,6 +131,8 @@ export class Room {
     readonly code: string,
     private readonly onEmpty: (room: Room) => void,
     private readonly reportSink: ReportSink = defaultReportSink,
+    /** Anonim istatistik: bir oyun başladığında (sadece mod bilgisi). */
+    private readonly onGameStart: (mode: GameMode) => void = () => {},
   ) {}
 
   // ---------- Oyuncu yönetimi ----------
@@ -409,6 +412,7 @@ export class Room {
     }
     for (const p of this.players) p.score = 0;
     this.clearGallery();
+    this.onGameStart(this.settings.mode);
     if (this.settings.mode === 'telephone') {
       this.startTelephone();
       return;

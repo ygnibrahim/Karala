@@ -15,6 +15,12 @@ export const IS_HOSTED = process.env.RENDER === 'true';
 export const VERSION = process.env.RENDER_GIT_COMMIT?.slice(0, 7) ?? 'dev';
 
 /**
+ * GET /stats için gizli anahtar (Authorization: Bearer ...). Render panelinden girilir, koda yazılmaz.
+ * Tanımlı değilse /stats hiç yokmuş gibi 404 döner.
+ */
+export const STATS_TOKEN = process.env.STATS_TOKEN?.trim() || null;
+
+/**
  * Socket bağlantısına izin verilen kaynaklar (virgülle ayrılmış).
  * Boşsa her kaynağa izin verilir: oyun çerez/oturum kullanmadığı için bu güvenli bir varsayılandır.
  */

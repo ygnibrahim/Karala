@@ -3,7 +3,8 @@ import type { AddressInfo } from 'node:net';
 import type { AckResult, ClientToServer, JoinPayload, RoomState, ServerToClient } from '@shared';
 import { io as connect, type Socket } from 'socket.io-client';
 import { expect } from 'vitest';
-import { createKaralaServer, type KaralaServer } from '../src/app';
+import { createKaralaServer, type KaralaServer, type ServerOptions } from '../src/app';
+import { UsageStats } from '../src/stats/UsageStats';
 
 export type Client = Socket<ServerToClient, ClientToServer> & {
   /** Bu istemcinin aldığı tüm olaylar (sıralı). */
@@ -17,8 +18,9 @@ export interface TestServer {
   stop(): Promise<void>;
 }
 
-export async function startServer(): Promise<TestServer> {
-  const server = createKaralaServer({ serveClient: false });
+export async function startServer(options: ServerOptions = {}): Promise<TestServer> {
+  // İstatistik özetleri test çıktısını kirletmesin.
+  const server = createKaralaServer({ serveClient: false, stats: new UsageStats(Date.now, () => {}), ...options });
   await new Promise<void>((resolve) => server.httpServer.listen(0, '127.0.0.1', resolve));
   const { port } = server.httpServer.address() as AddressInfo;
   const clients: Client[] = [];

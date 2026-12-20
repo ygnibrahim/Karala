@@ -4,6 +4,7 @@ import { type AckResult, type JoinPayload, REPORT_REASONS, type ReportReason } f
 import { IP_RATE_LIMITS, RATE_LIMITS } from '../config';
 import type { GameSocket, IO, Room } from '../game/Room';
 import type { RoomManager } from '../game/RoomManager';
+import type { UsageStats } from '../stats/UsageStats';
 import { sanitizeDrawOp } from '../validation/drawOp';
 import { sanitizeChat, sanitizeJoin, sanitizeRoomCode } from '../validation/player';
 import { clientIp } from './clientIp';
@@ -13,7 +14,7 @@ import { RateLimiter } from './RateLimiter';
 /** Reddedilen çizimlerden sonra çizenin ekranı en fazla bu sıklıkta yeniden eşitlenir. */
 const RESYNC_INTERVAL_MS = 500;
 
-export function registerHandlers(io: IO, rooms: RoomManager): void {
+export function registerHandlers(io: IO, rooms: RoomManager, stats?: UsageStats): void {
   // Tüm bağlantılarda ortak: aynı IP'den çok sayıda bağlantıyla oda yağdırılmasın.
   const ipLimiter = new KeyedRateLimiter(IP_RATE_LIMITS);
 
@@ -23,6 +24,13 @@ export function registerHandlers(io: IO, rooms: RoomManager): void {
     let room: Room | null = null;
     let playerId: string | null = null;
     let lastResync = 0;
+    /** Anonim istatistik: bu bağlantının odaya girdiği an (oturum sürüyorsa). Kimlik tutulmaz. */
+    let sessionStartedAt: number | null = null;
+
+    const endSession = () => {
+      if (sessionStartedAt !== null) stats?.sessionEnded(sessionStartedAt);
+      sessionStartedAt = null;
+    };
 
     /** Bu socket odadaki oyuncunun güncel bağlantısı mı? (Aynı oturum başka sekmede açıldıysa değil.) */
     const isActive = (): boolean => !!room && !!playerId && room.isActiveSocket(playerId, socket.id);
@@ -36,6 +44,7 @@ export function registerHandlers(io: IO, rooms: RoomManager): void {
       if (room && room !== target && playerId) room.remove(playerId, socket);
       room = target;
       playerId = result.playerId;
+      if (sessionStartedAt === null && stats) sessionStartedAt = stats.sessionStarted();
       return { ok: true, code: target.code, playerId: result.playerId };
     };
 
@@ -62,6 +71,7 @@ export function registerHandlers(io: IO, rooms: RoomManager): void {
       if (!newRoom) return ack({ ok: false, error: 'busy' });
       const result = enter(newRoom, payload);
       if (!result.ok) rooms.discard(newRoom);
+      else stats?.roomCreated();
       ack(result);
     });
 
@@ -80,6 +90,7 @@ export function registerHandlers(io: IO, rooms: RoomManager): void {
       else room?.leaveChannel(socket);
       room = null;
       playerId = null;
+      endSession();
     });
 
     socket.on(
@@ -206,6 +217,7 @@ export function registerHandlers(io: IO, rooms: RoomManager): void {
     );
 
     socket.on('disconnect', () => {
+      endSession();
       // Oyuncu bu arada başka bir bağlantıyla döndüyse dokunma.
       if (room && playerId && isActive()) room.disconnect(playerId);
     });

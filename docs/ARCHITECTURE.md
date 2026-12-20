@@ -38,6 +38,7 @@ server/src/
     DrawingBuffer.ts        Bir tuvalin çizim geçmişi ve sınırları (iki mod da kullanır)
     RoomManager.ts          Açık odalar
     scoring.ts · hints.ts · wordPicker.ts · wordList.ts   (saf fonksiyonlar)
+  stats/UsageStats.ts       Anonim günlük toplamlar (kimlik yok) → loga [stats] satırı, korumalı GET /stats
   utils/                    text.ts (temizleme, tahmin karşılaştırma) · random.ts
 server/test/                Birim + uçtan uca güvenlik testleri
 
