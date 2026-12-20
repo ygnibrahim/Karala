@@ -181,7 +181,7 @@ jobs:
       contents: read
     environment:
       name: production
-      url: https://karala.onrender.com
+      url: https://cizbil.com
     concurrency:
       group: production
       cancel-in-progress: false
@@ -213,7 +213,7 @@ jobs:
         run: |
           want="${SHA::7}"
           for i in $(seq 1 60); do
-            got=$(curl -fsS https://karala.onrender.com/health | sed -n 's/.*"version":"\([^"]*\)".*/\1/p' || true)
+            got=$(curl -fsS https://cizbil.com/health | sed -n 's/.*"version":"\([^"]*\)".*/\1/p' || true)
             if [ "$got" = "$want" ]; then echo "Canlıda: $got"; exit 0; fi
             echo "Bekleniyor… (şu an: ${got:-yanıt yok})"
             sleep 15
@@ -221,4 +221,4 @@ jobs:
           echo "::error::15 dakika içinde yeni sürüm canlıya çıkmadı."
           exit 1
       - name: Canlı sitede uçtan uca test
-        run: node scripts/live-check.mjs https://karala.onrender.com
+        run: node scripts/live-check.mjs https://cizbil.com

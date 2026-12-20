@@ -3,7 +3,7 @@
 Arkadaşlarla oynanan çiz-tahmin et oyunu. Bir kişi çizer, diğerleri sohbetten tahmin eder.
 Tarayıcıda ve Android/iOS'ta aynı kodla çalışır.
 
-**▶ Hemen oyna: https://karala.onrender.com**
+**▶ Hemen oyna: https://cizbil.com**
 
 > Ücretsiz sunucu 15 dk kullanılmazsa uyur; ilk açılış ~50 sn sürebilir.
 
@@ -76,7 +76,7 @@ npm run android:build
 
 `main` dalına push → CI/CD hattı ([pipeline.yml](.github/workflows/pipeline.yml)): kalite + 5 güvenlik kontrolü
 ([SECURITY.md](SECURITY.md)) → hepsi geçerse **production onayı** → Render'a tam o commit yayınlanır → canlı sitede uçtan uca test.
-Kontrollerden biri kırmızıysa ya da onay verilmezse canlı site eski sürümde kalır. Render'ın kendi otomatik yayını kapalıdır. Yayındaki sürüm: https://karala.onrender.com/health
+Kontrollerden biri kırmızıysa ya da onay verilmezse canlı site eski sürümde kalır. Render'ın kendi otomatik yayını kapalıdır. Yayındaki sürüm: https://cizbil.com/health
 
 ## Oyun modları
 
@@ -110,7 +110,7 @@ Kontrollerden biri kırmızıysa ya da onay verilmezse canlı site eski sürümd
 
 ## Gizlilik ve KVKK
 
-- Gizlilik politikası ve KVKK aydınlatma metni: `/gizlilik` (TR) ve `/privacy` (EN), yani https://karala.onrender.com/gizlilik. Kaynak: `client/public/gizlilik.html`, `privacy.html`. Mağaza sayfalarına bu adresler yazılır.
+- Gizlilik politikası ve KVKK aydınlatma metni: `/gizlilik` (TR) ve `/privacy` (EN), yani https://cizbil.com/gizlilik. Kaynak: `client/public/gizlilik.html`, `privacy.html`. Mağaza sayfalarına bu adresler yazılır.
 - Metinlerdeki **[sarı yer tutucular]** (veri sorumlusu adı, iletişim e-postası) mağazaya çıkmadan önce doldurulmalı.
 - Şu an hesap, çerez, reklam ya da analiz aracı yok (reklam ileride eklenecek; vaat olarak yazılmaz). Sohbet ve çizimler sadece bellekte, oda kapanınca silinir. Yazı tipi kendi sunucumuzdan gelir; üçüncü taraf kaynak kullanılmaz (CSP testi bunu denetler).
 - Ana ekrandaki "Bu cihazdaki bilgilerimi sil" bağlantısı, cihazda tutulan profili ve tercihleri siler.

@@ -1,10 +1,10 @@
 // Canlı sunucuya karşı uçtan uca kontrol: üç mod + bağlantı kopmaları.
-// Kullanım: node scripts/live-check.mjs [adres]   (varsayılan: https://karala.onrender.com)
+// Kullanım: node scripts/live-check.mjs [adres]   (varsayılan: https://cizbil.com)
 // Gerçek oyunculara dokunmaz: kendi odalarını kurar, sonunda çıkar.
 import { randomBytes } from 'node:crypto';
 import { io } from 'socket.io-client';
 
-const URL = process.argv[2] ?? 'https://karala.onrender.com';
+const URL = process.argv[2] ?? 'https://cizbil.com';
 const results = [];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const token = () => randomBytes(18).toString('base64url');
