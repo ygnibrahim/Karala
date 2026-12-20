@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Sadece oyunun sahibi için: arama motorlarında görünmesin, başka siteye adres sızmasın. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Çizbil · Kullanım raporu</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="stylesheet" href="/rapor.css" />
+    <script src="/rapor.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Çizbil <span>kullanım raporu</span></h1>
+        <p class="sub">Sadece toplam sayılar · gün İstanbul saatine göre</p>
+      </header>
+
+      <p id="durum" class="durum" role="status" hidden></p>
+
+      <form id="anahtar-form" class="kart" hidden>
+        <label for="anahtar">Rapor anahtarı (Render'daki <code>STATS_TOKEN</code>)</label>
+        <input id="anahtar" type="password" autocomplete="off" spellcheck="false" required />
+        <button type="submit">Raporu aç</button>
+        <p class="not">Anahtar sadece bu cihazda saklanır.</p>
+      </form>
+
+      <section id="rapor" hidden>
+        <h2>Bugün <span id="bugun-tarih"></span></h2>
+        <div class="kartlar">
+          <div class="kart sayi"><b id="k-oturum">–</b><span>oyuncu oturumu</span></div>
+          <div class="kart sayi"><b id="k-ort">–</b><span>ortalama süre (dk)</span></div>
+          <div class="kart sayi"><b id="k-zirve">–</b><span>aynı anda en fazla</span></div>
+          <div class="kart sayi"><b id="k-oyun">–</b><span>oynanan oyun</span></div>
+          <div class="kart sayi"><b id="k-oda">–</b><span>kurulan oda</span></div>
+          <div class="kart sayi"><b id="k-toplam">–</b><span>toplam oynama</span></div>
+        </div>
+
+        <h3>Modlar (bugün)</h3>
+        <ul id="modlar" class="modlar"></ul>
+
+        <h2>Günler</h2>
+        <div class="tablo-kutu">
+          <table>
+            <thead>
+              <tr>
+                <th>Gün</th>
+                <th>Oturum</th>
+                <th>Oyun</th>
+                <th>Ort. dk</th>
+                <th>Zirve</th>
+              </tr>
+            </thead>
+            <tbody id="gunler"></tbody>
+          </table>
+        </div>
+        <p class="not">
+          Liste, sunucunun son yeniden başlamasından (yayın, ayar değişikliği) beri tutulan günleri gösterir. Daha eski günler
+          Render → karala → Logs'ta <code>[stats]</code> aramasıyla görülür.
+        </p>
+
+        <div class="dugmeler">
+          <button id="yenile" type="button">Yenile</button>
+          <button id="unut" type="button" class="ikincil">Anahtarı bu cihazdan sil</button>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

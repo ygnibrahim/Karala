@@ -58,6 +58,12 @@ export const IP_RATE_LIMITS = {
   room: { capacity: 10, perSecond: 0.2 }, // oda kurma: 10'luk anlık hak, sonra ~12/dk
 } as const;
 
+/** Web (HTTP) istekleri için IP başına sınırlar. Socket.IO bağlantıları bunlardan etkilenmez. */
+export const HTTP_RATE_LIMITS = {
+  page: { capacity: 120, perSecond: 20 }, // sayfa ve dosyalar: ilk açılıştaki dosya yağmuruna yeter
+  stats: { capacity: 5, perSecond: 0.05 }, // /stats: 5'lik anlık hak, sonra ~3/dk (anahtar tahmini denenmesin)
+} as const;
+
 /** Olay başına istek sınırları: kapasite (anlık patlama) ve saniyede dolum hızı. */
 export const RATE_LIMITS = {
   room: { capacity: 5, perSecond: 0.2 }, // oda kurma/katılma: ~12/dk
