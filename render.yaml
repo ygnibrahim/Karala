@@ -13,4 +13,4 @@ services:
     autoDeployTrigger: "off"
     envVars:
       - key: NODE_VERSION
-        value: "22"
+        value: "24"
