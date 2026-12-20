@@ -171,4 +171,16 @@ describe('sunucuda sayaç ve /stats', () => {
     expect(body.days).toEqual([]);
     expect(JSON.stringify(body)).not.toContain('Sayaç');
   });
+
+  it('art arda denemeler 429 ile durdurulur (anahtar tahmin edilemesin), doğru anahtar da beklemek zorunda', async () => {
+    const token = randomUUID();
+    ts = await startServer({ statsToken: token });
+    const attempt = (auth: string) => fetch(`${ts?.url}/stats`, { headers: { Authorization: `Bearer ${auth}` } });
+    for (let i = 0; i < 5; i++) expect((await attempt('yanlis')).status).toBe(401);
+    const blocked = await attempt(token);
+    expect(blocked.status).toBe(429);
+    expect(blocked.headers.get('retry-after')).toBe('20');
+    // Sınır sadece /stats içindir: sağlık kontrolü çalışmaya devam eder.
+    expect((await fetch(`${ts.url}/health`)).status).toBe(200);
+  });
 });

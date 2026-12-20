@@ -5,12 +5,14 @@ import { createServer, type Server as HttpServer } from 'node:http';
 import { sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ClientToServer, ServerToClient } from '@shared';
-import express from 'express';
+import express, { type RequestHandler } from 'express';
 import helmet from 'helmet';
 import { Server } from 'socket.io';
-import { CORS_ORIGINS, IS_HOSTED, SERVER_LIMITS, STATS_TOKEN, VERSION } from './config';
+import { CORS_ORIGINS, HTTP_RATE_LIMITS, IS_HOSTED, SERVER_LIMITS, STATS_TOKEN, VERSION } from './config';
 import type { IO } from './game/Room';
 import { RoomManager } from './game/RoomManager';
+import { requestIp } from './socket/clientIp';
+import { KeyedRateLimiter } from './socket/KeyedRateLimiter';
 import { registerHandlers } from './socket/registerHandlers';
 import { UsageStats } from './stats/UsageStats';
 
@@ -75,6 +77,16 @@ export function createKaralaServer({
     }),
   );
 
+  // IP başına istek sınırı: sayfalar için cömert, /stats için sıkı (anahtar deneme yanılmayla aranmasın).
+  const httpLimiter = new KeyedRateLimiter(HTTP_RATE_LIMITS);
+  const rateLimit =
+    (bucket: keyof typeof HTTP_RATE_LIMITS): RequestHandler =>
+    (req, res, next) => {
+      if (httpLimiter.take(requestIp(req.headers, req.socket.remoteAddress), bucket)) return next();
+      res.status(429).set('Retry-After', '20').json({ error: 'tooManyRequests' });
+    };
+  app.use(rateLimit('page'));
+
   const httpServer = createServer(app);
   const io: IO = new Server<ClientToServer, ServerToClient>(httpServer, {
     cors: { origin: CORS_ORIGINS?.length ? CORS_ORIGINS : true },
@@ -91,7 +103,7 @@ export function createKaralaServer({
   });
 
   // Anonim günlük kullanım özeti (sadece toplam sayılar). Anahtar tanımlı değilse adres yokmuş gibi davranır.
-  app.get('/stats', (req, res) => {
+  app.get('/stats', rateLimit('stats'), (req, res) => {
     if (!statsToken) {
       res.status(404).end();
       return;
