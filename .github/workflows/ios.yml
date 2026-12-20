@@ -33,6 +33,11 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: npm ci --ignore-scripts
+      - name: Xcode 27 seç (Capacitor 9 gerektirir)
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$XCODE" ]; then sudo xcode-select -s "$XCODE"; fi
+          xcodebuild -version
       - name: Web paketi + iOS projesine kopyala
         working-directory: client
         run: npx vite build --mode android && npx cap sync ios
