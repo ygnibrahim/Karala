@@ -26,9 +26,11 @@ export function registerHandlers(io: IO, rooms: RoomManager, stats?: UsageStats)
     let lastResync = 0;
     /** Anonim istatistik: bu bağlantının odaya girdiği an (oturum sürüyorsa). Kimlik tutulmaz. */
     let sessionStartedAt: number | null = null;
+    /** Yayın sonrası canlı test ve geliştirme botları kendini böyle tanıtır; istatistiğe girmezler. */
+    const counter = socket.handshake.auth?.noStats === true ? undefined : stats;
 
     const endSession = () => {
-      if (sessionStartedAt !== null) stats?.sessionEnded(sessionStartedAt);
+      if (sessionStartedAt !== null) counter?.sessionEnded(sessionStartedAt);
       sessionStartedAt = null;
     };
 
@@ -44,7 +46,7 @@ export function registerHandlers(io: IO, rooms: RoomManager, stats?: UsageStats)
       if (room && room !== target && playerId) room.remove(playerId, socket);
       room = target;
       playerId = result.playerId;
-      if (sessionStartedAt === null && stats) sessionStartedAt = stats.sessionStarted();
+      if (sessionStartedAt === null && counter) sessionStartedAt = counter.sessionStarted();
       return { ok: true, code: target.code, playerId: result.playerId };
     };
 
@@ -67,11 +69,11 @@ export function registerHandlers(io: IO, rooms: RoomManager, stats?: UsageStats)
     socket.on('room:create', (payload: JoinPayload, ack: (r: AckResult) => void) => {
       if (typeof ack !== 'function') return;
       if (!limiter.take('room') || !ipLimiter.take(ip, 'room')) return ack({ ok: false, error: 'tooFast' });
-      const newRoom = rooms.create();
+      const newRoom = rooms.create(counter !== undefined);
       if (!newRoom) return ack({ ok: false, error: 'busy' });
       const result = enter(newRoom, payload);
       if (!result.ok) rooms.discard(newRoom);
-      else stats?.roomCreated();
+      else counter?.roomCreated();
       ack(result);
     });
 

@@ -28,7 +28,7 @@ const COLORS = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#38d9a9', '#4dabf7'
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function bot(i) {
-  const socket = io(url, { transports: ['websocket'] });
+  const socket = io(url, { transports: ['websocket'], auth: { noStats: true } });
   const name = NAMES[i % NAMES.length].slice(0, 16);
   const session = randomBytes(18).toString('base64url');
   let me = null;

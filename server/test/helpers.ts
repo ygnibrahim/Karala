@@ -38,8 +38,8 @@ export async function startServer(options: ServerOptions = {}): Promise<TestServ
 let sessionCounter = 0;
 export const newSessionId = () => `test-session-${Date.now()}-${++sessionCounter}`.padEnd(24, 'x');
 
-export async function connectClient(ts: TestServer): Promise<Client> {
-  const socket = connect(ts.url, { transports: ['websocket'], forceNew: true, reconnection: false }) as Client;
+export async function connectClient(ts: TestServer, auth?: Record<string, unknown>): Promise<Client> {
+  const socket = connect(ts.url, { transports: ['websocket'], forceNew: true, reconnection: false, auth }) as Client;
   socket.log = [];
   socket.onAny((event, ...args) => socket.log.push({ event, args }));
   ts.clients.push(socket);

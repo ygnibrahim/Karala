@@ -2,7 +2,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterEach, describe, expect, it } from 'vitest';
 import { istanbulDay, UsageStats } from '../src/stats/UsageStats';
-import { connectClient, payload, setupRoom, startServer, type TestServer, waitForState } from './helpers';
+import { connectClient, create, join, payload, setupRoom, startServer, type TestServer, waitForState } from './helpers';
 
 /** Elle ilerletilen saat ve yakalanan log satırları. */
 function fakeStats(start: string) {
@@ -144,6 +144,24 @@ describe('sunucuda sayaç ve /stats', () => {
     await expect.poll(() => fake.stats.today().totalSessionMinutes).toBe(5);
     // Bir oturum bitti (5 dk), diğeri sürüyor: ortalama sadece bitenlerden hesaplanır.
     expect(fake.stats.today()).toMatchObject({ sessions: 2, avgSessionMinutes: 5 });
+  });
+
+  it('noStats ile bağlanan test oyuncuları hiçbir sayıya girmez, gerçek oyuncular sayılmaya devam eder', async () => {
+    ts = await startServer();
+    const bots = [await connectClient(ts, { noStats: true }), await connectClient(ts, { noStats: true })];
+    const room = await create(bots[0], payload('Bot1'));
+    if (!room.ok) throw new Error(room.error);
+    expect((await join(bots[1], payload('Bot2', { code: room.code }))).ok).toBe(true);
+    const playing = waitForState(bots[0], (s) => s.phase === 'choosing');
+    bots[0].emit('game:start');
+    await playing;
+    expect(ts.server.stats.today()).toMatchObject({ sessions: 0, roomsCreated: 0, gamesStarted: 0, peakConcurrent: 0 });
+
+    await setupRoom(ts, 0);
+    for (const b of bots) b.disconnect();
+    await expect.poll(() => ts?.server.rooms.get(room.code)?.connectedPlayers.length ?? 0).toBe(0);
+    // Botların ayrılması gerçek oyuncunun sayısını düşürmez.
+    expect(ts.server.stats.today()).toMatchObject({ sessions: 1, roomsCreated: 1, gamesStarted: 0, peakConcurrent: 1 });
   });
 
   it('anahtar tanımlı değilse /stats 404 döner', async () => {
