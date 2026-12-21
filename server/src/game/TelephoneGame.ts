@@ -10,6 +10,7 @@ export interface TelephonePlayer {
   id: string;
   name: string;
   socketId: string | null;
+  blockKey?: string;
 }
 
 /** Oyunun odayla konuştuğu noktalar (oyun mantığı socket'lerden habersizdir). */
@@ -24,9 +25,13 @@ export interface TelephoneHooks {
   finished(laughs: Record<string, number>): void;
 }
 
-type Entry =
-  | { kind: 'text'; authorId: string; authorName: string; text: string }
-  | { kind: 'drawing'; authorId: string; authorName: string; drawing: DrawItem[] };
+interface Author {
+  authorId: string;
+  authorKey?: string;
+  authorName: string;
+}
+
+type Entry = ({ kind: 'text'; text: string } & Author) | ({ kind: 'drawing'; drawing: DrawItem[] } & Author);
 
 export const stepKind = (step: number): TelephoneStepKind => (step === 0 ? 'write' : step % 2 === 1 ? 'draw' : 'guess');
 
@@ -186,8 +191,9 @@ export class TelephoneGame {
     this.chains[chainIndexFor(index, this.step, this.order.length)][this.step] = entry;
   }
 
-  private author(playerId: string): { authorId: string; authorName: string } {
-    return { authorId: playerId, authorName: this.hooks.find(playerId)?.name ?? '?' };
+  private author(playerId: string): Author {
+    const p = this.hooks.find(playerId);
+    return { authorId: playerId, authorKey: p?.blockKey, authorName: p?.name ?? '?' };
   }
 
   private suggestionFor(playerId: string): string {
@@ -293,6 +299,6 @@ export class TelephoneGame {
 
 function toRevealEntry(e: Entry): RevealEntry {
   return e.kind === 'text'
-    ? { kind: 'text', authorId: e.authorId, authorName: e.authorName, text: e.text }
-    : { kind: 'drawing', authorId: e.authorId, authorName: e.authorName, drawing: e.drawing };
+    ? { kind: 'text', authorId: e.authorId, authorKey: e.authorKey, authorName: e.authorName, text: e.text }
+    : { kind: 'drawing', authorId: e.authorId, authorKey: e.authorKey, authorName: e.authorName, drawing: e.drawing };
 }

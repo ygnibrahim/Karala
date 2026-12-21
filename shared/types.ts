@@ -20,6 +20,8 @@ export interface Avatar {
 export interface PublicPlayer {
   /** Herkese açık oyuncu kimliği. Gizli oturum anahtarından farklıdır. */
   id: string;
+  /** Odalar arasında değişmeyen kod (oturum anahtarının tek yönlü özeti): "Engelle" listesi bununla tutulur. */
+  blockKey: string;
   name: string;
   avatar: Avatar;
   score: number;
@@ -111,6 +113,8 @@ export interface TelephoneTask {
 export interface RevealEntry {
   kind: 'text' | 'drawing';
   authorId: string;
+  /** Yazanın/çizenin engelleme kodu (bkz. PublicPlayer.blockKey). */
+  authorKey?: string;
   authorName: string;
   text?: string;
   drawing?: DrawItem[];
@@ -181,6 +185,8 @@ export interface GalleryItem {
   word: string;
   /** Çizenin adı (tur başındaki hâli; oyuncu sonradan ayrılmış olabilir). Bilinmiyorsa null. */
   drawerName: string | null;
+  /** Çizenin engelleme kodu (bkz. PublicPlayer.blockKey). Ortak resimde null: çizgilerin sahibi DrawItem.by'da. */
+  drawerKey: string | null;
   /** Sahtekâr: herkesin sırayla çizdiği ortak resim. */
   together: boolean;
   /** Çizim Yarışı'nda hangi takımın çizimi. */
@@ -227,8 +233,10 @@ export interface ChatMessage {
   vars?: MessageVars;
   name?: string;
   color?: string;
-  /** Mesajı yazan oyuncunun herkese açık kimliği (sistem mesajlarında yok). Sessize alma için. */
+  /** Mesajı yazan oyuncunun herkese açık kimliği (sistem mesajlarında yok). */
   from?: string;
+  /** Yazanın engelleme kodu (bkz. PublicPlayer.blockKey). */
+  fromKey?: string;
 }
 
 /** Bir oyuncuyu bildirme sebebi. */

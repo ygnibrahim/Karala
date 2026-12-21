@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { messageText, useT } from '../../i18n';
-import { useMuted } from '../../lib/muted';
+import { useBlocked, visibleMessages } from '../../lib/blocked';
 import { socket } from '../../lib/socket';
 import type { GameData } from '../../types';
 
@@ -14,7 +14,7 @@ interface Props {
 export default function Chat({ data, compact = false, placeholder: customPlaceholder }: Props) {
   const { room, meId, messages } = data;
   const t = useT();
-  const muted = useMuted();
+  const blocked = useBlocked();
   const [text, setText] = useState('');
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -59,14 +59,12 @@ export default function Chat({ data, compact = false, placeholder: customPlaceho
   return (
     <div className={`chat${compact ? ' compact' : ''}`}>
       <div className="chat-list" ref={listRef}>
-        {messages
-          .filter((m) => !m.from || !muted.has(m.from))
-          .map((m) => (
-            <div key={m.id} className={`msg msg-${m.kind}`}>
-              {m.name && <b style={{ color: m.color }}>{m.name}: </b>}
-              {messageText(m)}
-            </div>
-          ))}
+        {visibleMessages(messages, blocked).map((m) => (
+          <div key={m.id} className={`msg msg-${m.kind}`}>
+            {m.name && <b style={{ color: m.color }}>{m.name}: </b>}
+            {messageText(m)}
+          </div>
+        ))}
       </div>
       <form
         className="chat-input"

@@ -304,7 +304,7 @@ function TurnOrder({ room, imp, meId }: { room: RoomState; imp: ImpostorPublic; 
             </span>
             {isTurn && <span className="tag">✏️</span>}
             {voted && <span className="tag">🗳️</span>}
-            <PlayerActions viewerIsHost={viewerIsHost} viewerId={meId} targetId={id} targetName={p.name} />
+            <PlayerActions viewerIsHost={viewerIsHost} viewerId={meId} targetId={id} targetName={p.name} targetKey={p.blockKey} />
           </li>
         );
       })}

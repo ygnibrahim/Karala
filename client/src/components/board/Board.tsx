@@ -5,7 +5,9 @@ import { type ReactNode, type PointerEvent as ReactPointerEvent, useCallback, us
 import { floodFill } from '../../canvas/floodFill';
 import { BG, drawShape, drawStroke, redraw } from '../../canvas/render';
 import { t } from '../../i18n';
+import { useBlocked, visibleItems } from '../../lib/blocked';
 import { socket } from '../../lib/socket';
+import BlockedNotice from '../common/BlockedNotice';
 import Toolbar from './Toolbar';
 import { findShapeTool, type Tool } from './tools';
 
@@ -23,13 +25,20 @@ interface Props {
   onOp?: (op: DrawOp) => void;
   /** Geri alma ve temizleme gizlensin (Sahtekâr: başkasının çizimini silemesin). */
   noEditing?: boolean;
+  /** Çizen kişi engellendi: tuvalin yerine bilgi kutusu görünür. */
+  hidden?: boolean;
   /** Bir çizgi, şekil ya da boya hamlesi bitince çağrılır. */
   onStrokeEnd?: () => void;
 }
 
 const sendToRoom = (op: DrawOp) => socket.emit('draw:op', op);
 
-export default function Board({ canDraw, overlay, onOp = sendToRoom, noEditing = false, onStrokeEnd }: Props) {
+export default function Board({ canDraw, overlay, onOp = sendToRoom, noEditing = false, hidden = false, onStrokeEnd }: Props) {
+  // Ortak tuvalde (Sahtekâr) engellenen oyuncuların çizgileri çizilmez.
+  const blocked = useBlocked();
+  const blockedRef = useRef(blocked);
+  blockedRef.current = blocked;
+
   // Her çizimde güncel gönderim fonksiyonu kullanılsın (yeniden oluşturmadan).
   const onOpRef = useRef(onOp);
   onOpRef.current = onOp;
@@ -53,11 +62,12 @@ export default function Board({ canDraw, overlay, onOp = sendToRoom, noEditing =
     const ctx = ctxRef.current;
     const items = itemsRef.current;
     if (!ctx) return;
+    const isHidden = (by: string | undefined) => !!by && blockedRef.current.has(by);
     switch (op.t) {
       case 'start': {
         applyOp(items, op);
         const s = items[items.length - 1];
-        if (s.k === 'stroke') drawStroke(ctx, s, 0);
+        if (s.k === 'stroke' && !isHidden(s.by)) drawStroke(ctx, s, 0);
         break;
       }
       case 'move': {
@@ -65,20 +75,20 @@ export default function Board({ canDraw, overlay, onOp = sendToRoom, noEditing =
         if (s?.k !== 'stroke') return;
         const before = s.pts.length / 2;
         applyOp(items, op);
-        drawStroke(ctx, s, before);
+        if (!isHidden(s.by)) drawStroke(ctx, s, before);
         break;
       }
       case 'fill':
         applyOp(items, op);
-        floodFill(ctx, op.x, op.y, op.color);
+        if (!isHidden(op.by)) floodFill(ctx, op.x, op.y, op.color);
         break;
       case 'shape':
         applyOp(items, op);
-        drawShape(ctx, op);
+        if (!isHidden(op.by)) drawShape(ctx, op);
         break;
       default:
         applyOp(items, op);
-        redraw(ctx, items);
+        redraw(ctx, visibleItems(items, blockedRef.current));
     }
   }, []);
 
@@ -107,12 +117,12 @@ export default function Board({ canDraw, overlay, onOp = sendToRoom, noEditing =
     const ctx = canvasRef.current?.getContext('2d', { willReadFrequently: true });
     if (!ctx) return;
     ctxRef.current = ctx;
-    redraw(ctx, itemsRef.current);
+    redraw(ctx, visibleItems(itemsRef.current, blockedRef.current));
 
     const onOp = (op: DrawOp) => render(op);
     const onHistory = (items: DrawItem[]) => {
       itemsRef.current = items.map((it) => (it.k === 'stroke' ? { ...it, pts: [...it.pts] } : { ...it }));
-      redraw(ctx, itemsRef.current);
+      redraw(ctx, visibleItems(itemsRef.current, blockedRef.current));
     };
     socket.on('draw:op', onOp);
     socket.on('draw:history', onHistory);
@@ -123,6 +133,11 @@ export default function Board({ canDraw, overlay, onOp = sendToRoom, noEditing =
       socket.off('draw:history', onHistory);
     };
   }, [render]);
+
+  // Oyun sırasında biri engellenince (ya da engeli kalkınca) tuval hemen yenilenir.
+  useEffect(() => {
+    if (ctxRef.current) redraw(ctxRef.current, visibleItems(itemsRef.current, blocked));
+  }, [blocked]);
 
   // Çizim hakkı varken hareket noktalarını düzenli aralıkla gönder
   useEffect(() => {
@@ -241,6 +256,7 @@ export default function Board({ canDraw, overlay, onOp = sendToRoom, noEditing =
           onContextMenu={(e) => e.preventDefault()}
         />
         <canvas ref={previewRef} width={CANVAS_W} height={CANVAS_H} className="board-preview" />
+        {hidden && <BlockedNotice className="board-blocked" />}
         {overlay && <div className="board-overlay">{overlay}</div>}
       </div>
 

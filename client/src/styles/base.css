@@ -241,6 +241,43 @@ canvas {
   color: var(--ink);
   opacity: 1;
 }
+/* Engellenen oyuncunun içeriği yerine görünen kutu ve engellenenler listesi */
+.blocked-notice {
+  display: grid;
+  place-content: center;
+  gap: 6px;
+  min-height: 72px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f3f1fb;
+  color: var(--muted);
+  text-align: center;
+}
+.blocked-notice.board-blocked {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+}
+.blocked-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  max-height: 50vh;
+  overflow-y: auto;
+}
+.blocked-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.blocked-list span {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+
 .muted-badge {
   flex-shrink: 0;
   font-size: 0.8rem;

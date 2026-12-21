@@ -54,12 +54,12 @@ const subscribe = (l: () => void) => {
 
 /** Dil değişince bileşeni yeniden çizer ve çeviri fonksiyonunu döner. */
 export function useT(): typeof t {
-  useSyncExternalStore(subscribe, getLang);
+  useSyncExternalStore(subscribe, getLang, getLang);
   return t;
 }
 
 export function useLang(): Lang {
-  return useSyncExternalStore(subscribe, getLang);
+  return useSyncExternalStore(subscribe, getLang, getLang);
 }
 
 /** Sunucunun hazır mesajını oyuncunun dilinde metne çevirir. `mode` ve `team` değişkenleri de çevrilir. */

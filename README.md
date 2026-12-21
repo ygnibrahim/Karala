@@ -104,7 +104,7 @@ Kontrollerden biri kırmızıysa ya da onay verilmezse canlı site eski sürümd
 
 - Sohbetteki küfürler (Türkçe + İngilizce) `***` ile maskelenir; harf aralama, rakamla yazma, harf tekrarı gibi kaçamaklar da yakalanır. Küfürlü isim "Oyuncu"/"Player" olur, küfürlü özel kelimeler listeye alınmaz. Liste: `server/src/moderation/profanity.ts`.
 - Oyuncu listesindeki **⋯** menüsü:
-  - **🔇 Sessize al:** O kişinin mesajları sadece senin ekranında gizlenir; kişi bunu bilmez.
+  - **🚫 Engelle:** O kişinin mesajları, tepkileri ve çizimleri (oyunda, Sahtekâr'ın ortak tuvalinde, gösterimde ve galeride) sadece senin ekranında gizlenir; kişi bunu bilmez. Liste cihazda kalıcıdır (`karala.blocked`), oda değişince de geçerlidir; ana ekrandaki **Engellenenler**'den kaldırılır. Oyuncu, oturum anahtarının tek yönlü özetiyle (`blockKey`) tanınır. Sınırı: mobil uygulamada bu kod kalıcıdır, tarayıcıda ise sekmeye özeldir; engellenen kişi tarayıcıda yeni sekme açarsa yeni oyuncu sayılır.
   - **🚩 Bildir:** Sebep seçilir (küfür, uygunsuz çizim, spam, diğer). Bildirim, kişinin son mesajlarıyla birlikte sunucu kaydına yazılır (Render → Logs, `player-report`). Gizli oturum anahtarı ve IP yazılmaz. Odadaki diğer oyuncuların **yarısı** aynı kişiyi bildirirse kişi otomatik çıkarılır ve geri giremez.
   - **🚪 Odadan çıkar** (sadece oda sahibi): Çıkarılan aynı odaya geri giremez.
 

@@ -28,7 +28,13 @@ export default function LobbyPlayers({ room, meId }: { room: RoomState; meId: st
               {p.id === meId && <span className="muted"> {t('common.you')}</span>}
             </span>
             {p.isHost && <span title={t('common.host')}>👑</span>}
-            <PlayerActions viewerIsHost={viewerIsHost} viewerId={meId} targetId={p.id} targetName={p.name} />
+            <PlayerActions
+              viewerIsHost={viewerIsHost}
+              viewerId={meId}
+              targetId={p.id}
+              targetName={p.name}
+              targetKey={p.blockKey}
+            />
           </li>
         ))}
         {Array.from({ length: emptySlots }, (_, i) => (

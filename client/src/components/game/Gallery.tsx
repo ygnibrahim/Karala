@@ -3,6 +3,7 @@ import type { GalleryItem } from '@shared';
 import { useEffect, useMemo, useState } from 'react';
 import { shareImage, shareOrDownload, thumbnail } from '../../canvas/exportImage';
 import { useT } from '../../i18n';
+import { useBlocked, visibleItems } from '../../lib/blocked';
 import { socket } from '../../lib/socket';
 import DrawingView from '../common/DrawingView';
 import Sheet from '../common/Sheet';
@@ -19,7 +20,16 @@ const slug = (s: string) =>
 
 export default function Gallery() {
   const t = useT();
-  const [items, setItems] = useState<GalleryItem[]>([]);
+  const [all, setItems] = useState<GalleryItem[]>([]);
+  const blocked = useBlocked();
+  // Engellenenlerin çizimleri galeride hiç görünmez; ortak resimden sadece onların çizgileri çıkar.
+  const items = useMemo(
+    () =>
+      all
+        .filter((it) => !it.drawerKey || !blocked.has(it.drawerKey))
+        .map((it) => ({ ...it, drawing: visibleItems(it.drawing, blocked) })),
+    [all, blocked],
+  );
   const [open, setOpen] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
 
