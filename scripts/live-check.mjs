@@ -26,7 +26,8 @@ class Player {
   }
 
   async connect() {
-    this.socket = io(URL, { transports: ['websocket'], forceNew: true, reconnection: false });
+    // noStats: sahte oyuncular günlük kullanım istatistiğine sayılmasın.
+    this.socket = io(URL, { transports: ['websocket'], forceNew: true, reconnection: false, auth: { noStats: true } });
     this.socket.onAny((event, ...args) => this.log.push({ event, arg: args[0], at: Date.now() }));
     await new Promise((resolve, reject) => {
       this.socket.once('connect', resolve);
@@ -87,6 +88,16 @@ class Player {
 
   waitState(match, ms) {
     return this.waitFor('room:state', match, ms, 0);
+  }
+
+  /**
+   * En son oda durumu koşulu sağlayana kadar bekler. Geçmişe bakmaz: hızlı bağlantıda iki durum aynı
+   * milisaniyede gelebilir ve saate göre aramak eski durumu yenisi sanır.
+   */
+  async waitLatestState(match, ms) {
+    const latest = this.state();
+    if (latest && match(latest)) return latest;
+    return this.waitFor('room:state', match, ms, Number.POSITIVE_INFINITY);
   }
 
   leave() {
@@ -253,11 +264,10 @@ async function impostor() {
     const st = host.state().impostor;
     if (st?.stage !== 'draw') break;
     const turn = players.find((p) => p.id === st.turnPlayerId);
-    const t0 = Date.now();
     turn.emit('draw:op', { t: 'start', color: '#000000', size: 5, x: 20 + i * 30, y: 50 });
     turn.emit('draw:op', { t: 'move', pts: [40 + i * 30, 90] });
     turn.emit('imp:done');
-    await host.waitFor('room:state', (s) => s.impostor?.stage !== 'draw' || s.impostor.turnPlayerId !== turn.id, 10_000, t0);
+    await host.waitLatestState((s) => s.impostor?.stage !== 'draw' || s.impostor.turnPlayerId !== turn.id, 10_000);
   }
   check('Sahtekâr: 6 sıra tamamlandı, oylamaya geçildi', host.state().impostor?.stage === 'vote');
 

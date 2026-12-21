@@ -22,8 +22,8 @@ export class RoomManager {
     return this.rooms.get(code);
   }
 
-  /** Yeni oda kurar; sunucu doluysa null döner. */
-  create(): Room | null {
+  /** Yeni oda kurar; sunucu doluysa null döner. `counted` false ise odadaki oyunlar istatistiğe yazılmaz. */
+  create(counted = true): Room | null {
     if (this.rooms.size >= SERVER_LIMITS.maxRooms) return null;
     const code = makeRoomCode(LIMITS.roomCodeLength, (c) => this.rooms.has(c));
     const room = new Room(
@@ -31,7 +31,9 @@ export class RoomManager {
       code,
       (r) => this.rooms.delete(r.code),
       defaultReportSink,
-      (mode) => this.stats?.gameStarted(mode),
+      (mode) => {
+        if (counted) this.stats?.gameStarted(mode);
+      },
     );
     this.rooms.set(code, room);
     return room;
