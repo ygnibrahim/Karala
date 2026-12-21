@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { AVATAR_COLORS, AVATAR_FACES, type Avatar, LIMITS, SESSION_TOKEN_PATTERN } from '@shared';
 import { isStandalone } from './pwa';
 
@@ -124,6 +125,19 @@ export function inviteLink(code: string): string {
     (import.meta.env.VITE_SERVER_URL as string | undefined) ||
     window.location.origin + window.location.pathname;
   return `${base.replace(/\/$/, '')}/?oda=${code}`;
+}
+
+/**
+ * Gizlilik sayfasının adresi. Paketli uygulamada (Capacitor) sayfa telefonun içinden açılır ve yeni pencere
+ * açan bağlantılar (target="_blank") sistem tarayıcısına verilir: iOS uygulama içi adresi açamaz, bağlantı
+ * hiçbir şey yapmaz. Bu yüzden uygulamada canlı sitedeki sayfa verilir, Safari/Chrome'da açılır.
+ */
+export function privacyUrl(lang: string): string {
+  const page = lang === 'tr' ? '/gizlilik.html' : '/privacy.html';
+  if (!Capacitor.isNativePlatform()) return page;
+  const base =
+    (import.meta.env.VITE_PUBLIC_URL as string | undefined) || (import.meta.env.VITE_SERVER_URL as string | undefined);
+  return base ? `${base.replace(/\/$/, '')}${page}` : page;
 }
 
 /** "Bu cihazdaki bilgilerimi sil": oyunun bu cihazda tuttuğu her şeyi (profil, tercihler, oturum) siler. */
