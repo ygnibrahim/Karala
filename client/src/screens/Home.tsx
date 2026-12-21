@@ -5,7 +5,7 @@ import InstallButton from '../components/common/InstallButton';
 import SoundToggle from '../components/common/SoundToggle';
 import { play } from '../effects/sound';
 import { setLang, useLang, useT } from '../i18n';
-import { clearLocalData, privacyUrl, type Profile } from '../lib/session';
+import { clearLocalData, type Profile, privacyUrl } from '../lib/session';
 
 /** Ana ekranda gösterilebilecek hatalar: sunucunun kodları + istemcinin kendi durumları. */
 export type HomeError = ErrorCode | 'unreachable' | 'kickedByHost';

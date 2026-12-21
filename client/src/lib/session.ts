@@ -135,8 +135,7 @@ export function inviteLink(code: string): string {
 export function privacyUrl(lang: string): string {
   const page = lang === 'tr' ? '/gizlilik.html' : '/privacy.html';
   if (!Capacitor.isNativePlatform()) return page;
-  const base =
-    (import.meta.env.VITE_PUBLIC_URL as string | undefined) || (import.meta.env.VITE_SERVER_URL as string | undefined);
+  const base = (import.meta.env.VITE_PUBLIC_URL as string | undefined) || (import.meta.env.VITE_SERVER_URL as string | undefined);
   return base ? `${base.replace(/\/$/, '')}${page}` : page;
 }
 
