@@ -46,6 +46,7 @@ export const tr = {
   'home.addToHome': '📲 Ana ekrana ekle',
   'home.iosHelp': "Safari'de alttaki Paylaş ⬆️ butonuna dokun, sonra Ana Ekrana Ekle'yi seç.",
   'home.privacy': 'Gizlilik ve KVKK',
+  'home.terms': 'Kullanım koşulları',
   'home.privacyNote': 'Hesap gerekmez, hemen oyna.',
   'home.deleteData': 'Bu cihazdaki bilgilerimi sil',
   'home.deleteConfirm': 'Takma adın, avatarın ve tercihlerin bu cihazdan silinsin mi?',
@@ -278,6 +279,15 @@ export const tr = {
   'report.drawing': '🔞 Uygunsuz çizim',
   'report.spam': '📢 Spam / rahatsız etme',
   'report.other': '❓ Diğer',
+
+  // ---- Kullanım koşulları onayı (ilk açılış) ----
+  'terms.title': 'Oynamadan önce',
+  'terms.intro': 'Çizbil’de herkes birbirinin yazdığını ve çizdiğini görür. Herkes rahat oynasın diye kurallarımız var:',
+  'terms.rule': 'Küfür, taciz, nefret söylemi ve uygunsuz çizimlere sıfır tolerans.',
+  'terms.consequence': 'Kurallara uymayanlar oyundan çıkarılabilir ve engellenebilir.',
+  'terms.reports': 'Rahatsız eden oyuncuyu bildirebilirsin; şikâyetler 24 saat içinde incelenir.',
+  'terms.accept': 'Kabul ediyorum',
+  'terms.acceptNote': 'Devam ederek kullanım koşullarını kabul edersin.',
 
   // ---- Sunucu mesajları (shared/messages.ts → MessageKey) ----
   'msg.joined': '{name} odaya katıldı.',

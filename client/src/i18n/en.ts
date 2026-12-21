@@ -47,6 +47,7 @@ export const en: Record<Key, string> = {
   'home.addToHome': '📲 Add to Home Screen',
   'home.iosHelp': 'In Safari, tap the Share ⬆️ button below, then choose Add to Home Screen.',
   'home.privacy': 'Privacy',
+  'home.terms': 'Terms of use',
   'home.privacyNote': 'No account needed, just play.',
   'home.deleteData': 'Delete my data on this device',
   'home.deleteConfirm': 'Delete your nickname, avatar and preferences from this device?',
@@ -279,6 +280,15 @@ export const en: Record<Key, string> = {
   'report.drawing': '🔞 Inappropriate drawing',
   'report.spam': '📢 Spam / harassment',
   'report.other': '❓ Other',
+
+  // ---- Terms of use consent (first launch) ----
+  'terms.title': 'Before you play',
+  'terms.intro': 'In Çizbil, players see what everyone writes and draws. We have rules so that everyone can enjoy the game:',
+  'terms.rule': 'Zero tolerance for profanity, harassment, hate speech and inappropriate drawings.',
+  'terms.consequence': 'Players who break the rules can be removed and blocked.',
+  'terms.reports': 'You can report a player who bothers you; reports are reviewed within 24 hours.',
+  'terms.accept': 'I agree',
+  'terms.acceptNote': 'By continuing you accept the terms of use.',
 
   // ---- Server messages ----
   'msg.joined': '{name} joined the room.',

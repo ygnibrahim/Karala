@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App';
 import { registerServiceWorker } from './lib/pwa';
 import { trackViewportHeight } from './lib/viewport';
+import TermsGate from './screens/Terms';
 // Yazı tipi kendi sunucumuzdan gelir (Google Fonts'a istek yok: oyuncuların IP'si üçüncü tarafa gitmez).
 import '@fontsource/baloo-2/latin-500.css';
 import '@fontsource/baloo-2/latin-ext-500.css';
@@ -20,6 +21,8 @@ if (!root) throw new Error('#root bulunamadı');
 
 createRoot(root).render(
   <StrictMode>
-    <App />
+    <TermsGate>
+      <App />
+    </TermsGate>
   </StrictMode>,
 );
