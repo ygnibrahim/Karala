@@ -1,4 +1,5 @@
-// Oyuncu bildirimlerinin kaydı. Bildirimler sadece sunucu kaydına (Render → Logs) yazılır, başka yere gönderilmez.
+// Oyuncu bildirimlerinin kaydı. Bildirimler sunucu kaydına (Render → Logs) yazılır ve son şikâyetler sayfası için
+// bellekte tutulur (bkz. ReportStore); başka yere gönderilmez.
 // Gizli oturum anahtarı ve IP adresi gibi bilgiler asla eklenmez.
 import type { ReportReason } from '@shared';
 

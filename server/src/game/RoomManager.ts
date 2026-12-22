@@ -1,7 +1,7 @@
 // Açık odaların listesi: oda kurma, bulma ve boşalınca silme.
 import { LIMITS } from '@shared';
 import { SERVER_LIMITS } from '../config';
-import { defaultReportSink } from '../moderation/reports';
+import { defaultReportSink, type ReportSink } from '../moderation/reports';
 import type { UsageStats } from '../stats/UsageStats';
 import { makeRoomCode } from '../utils/random';
 import { type IO, Room } from './Room';
@@ -12,6 +12,7 @@ export class RoomManager {
   constructor(
     private readonly io: IO,
     private readonly stats?: UsageStats,
+    private readonly reportSink: ReportSink = defaultReportSink,
   ) {}
 
   get size(): number {
@@ -30,7 +31,7 @@ export class RoomManager {
       this.io,
       code,
       (r) => this.rooms.delete(r.code),
-      defaultReportSink,
+      this.reportSink,
       (mode) => {
         if (counted) this.stats?.gameStarted(mode);
       },

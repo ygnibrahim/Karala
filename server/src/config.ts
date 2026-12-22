@@ -21,6 +21,12 @@ export const VERSION = process.env.RENDER_GIT_COMMIT?.slice(0, 7) ?? 'dev';
 export const STATS_TOKEN = process.env.STATS_TOKEN?.trim() || null;
 
 /**
+ * GET /admin/reports (şikâyet listesi) için gizli anahtar. STATS_TOKEN'dan ayrıdır: sayıları gören biri mesajları
+ * göremesin. Tanımlı değilse adres 404 döner.
+ */
+export const ADMIN_TOKEN = process.env.ADMIN_TOKEN?.trim() || null;
+
+/**
  * Socket bağlantısına izin verilen kaynaklar (virgülle ayrılmış).
  * Boşsa her kaynağa izin verilir: oyun çerez/oturum kullanmadığı için bu güvenli bir varsayılandır.
  */
@@ -62,6 +68,7 @@ export const IP_RATE_LIMITS = {
 export const HTTP_RATE_LIMITS = {
   page: { capacity: 120, perSecond: 20 }, // sayfa ve dosyalar: ilk açılıştaki dosya yağmuruna yeter
   stats: { capacity: 5, perSecond: 0.05 }, // /stats: 5'lik anlık hak, sonra ~3/dk (anahtar tahmini denenmesin)
+  admin: { capacity: 5, perSecond: 0.05 }, // /admin/reports: aynı şekilde
 } as const;
 
 /** Olay başına istek sınırları: kapasite (anlık patlama) ve saniyede dolum hızı. */

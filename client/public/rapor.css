@@ -159,3 +159,28 @@ code {
   padding: 1px 5px;
   border-radius: 5px;
 }
+
+/* Şikâyetler sayfası (/sikayetler) */
+.sikayetler {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.sikayet-baslik {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.sikayet-baslik b {
+  overflow-wrap: anywhere;
+}
+.mesajlar {
+  margin: 10px 0 0;
+  padding: 10px 12px 10px 28px;
+  border-radius: 10px;
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}

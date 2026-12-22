@@ -24,3 +24,6 @@ services:
       # GET /stats anahtarı (anonim kullanım özeti). Değeri Render panelinden girilir, depoya yazılmaz.
       - key: STATS_TOKEN
         sync: false
+      # /sikayetler (oyuncu şikâyetleri) anahtarı. STATS_TOKEN'dan farklı, uzun ve rastgele olsun; Render panelinden girilir.
+      - key: ADMIN_TOKEN
+        sync: false
