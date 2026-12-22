@@ -15,6 +15,7 @@ import { requestIp } from './socket/clientIp';
 import { KeyedRateLimiter } from './socket/KeyedRateLimiter';
 import { registerHandlers } from './socket/registerHandlers';
 import { UsageStats } from './stats/UsageStats';
+import { type AppLinks, appLinksFromEnv, appleAppSiteAssociation, assetLinks } from './wellKnown';
 
 export interface KaralaServer {
   httpServer: HttpServer;
@@ -28,6 +29,8 @@ const CLIENT_DIST = fileURLToPath(new URL('../../client/dist', import.meta.url))
 
 export interface ServerOptions {
   serveClient?: boolean;
+  /** Davet linkinin açacağı uygulamalar (testlerde sahte değer verilebilir). */
+  appLinks?: AppLinks;
   /** Anonim kullanım sayacı (testlerde sahte saat/log verilebilir). */
   stats?: UsageStats;
   /** /stats anahtarı; null ise /stats 404 döner. */
@@ -46,6 +49,7 @@ function tokenMatches(header: string | undefined, token: string): boolean {
 
 export function createKaralaServer({
   serveClient = true,
+  appLinks = appLinksFromEnv(),
   stats = new UsageStats(),
   statsToken = STATS_TOKEN,
 }: ServerOptions = {}): KaralaServer {
@@ -96,6 +100,16 @@ export function createKaralaServer({
   registerHandlers(io, rooms, stats);
   const statsTimer = setInterval(() => stats.rollover(), STATS_TICK_MS);
   statsTimer.unref();
+
+  // Davet linki telefonda uygulamayı açsın (Universal Links / App Links). Değer girilmediyse 404.
+  app.get('/.well-known/apple-app-site-association', (_req, res) => {
+    if (appLinks.teamId) res.type('application/json').json(appleAppSiteAssociation(appLinks.teamId));
+    else res.status(404).end();
+  });
+  app.get('/.well-known/assetlinks.json', (_req, res) => {
+    if (appLinks.fingerprints.length > 0) res.json(assetLinks(appLinks.fingerprints));
+    else res.status(404).end();
+  });
 
   // Barındırma servisinin "sunucu ayakta mı?" kontrolü.
   app.get('/health', (_req, res) => {

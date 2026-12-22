@@ -78,6 +78,18 @@ npm run android:build
 ([SECURITY.md](SECURITY.md)) → hepsi geçerse **production onayı** → Render'a tam o commit yayınlanır → canlı sitede uçtan uca test.
 Kontrollerden biri kırmızıysa ya da onay verilmezse canlı site eski sürümde kalır. Render'ın kendi otomatik yayını kapalıdır. Yayındaki sürüm: https://cizbil.com/health
 
+## Davet linki uygulamayı açsın
+
+`https://cizbil.com/?oda=KOD` linki, uygulama yüklüyse uygulamada açılıp odaya girer; yüklü değilse tarayıcıda çalışır.
+Telefonlar bunu sunucudaki iki dosyadan doğrular (`server/src/wellKnown.ts`). Değerler Render → Environment'a girilir, girilmeyen platformda dosya 404 döner ve link tarayıcıda açılır:
+
+| Değişken              | Nereden                                                                                                                             | Dosya                                     |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `APPLE_TEAM_ID`       | developer.apple.com → Account → Membership details → Team ID (10 karakter)                                                          | `/.well-known/apple-app-site-association` |
+| `ANDROID_CERT_SHA256` | Play Console → uygulama → Uygulama bütünlüğü → Uygulama imzalama → **uygulama imzalama anahtarının** SHA-256 parmak izi (`AA:BB:…`) | `/.well-known/assetlinks.json`            |
+
+Ayrıca Apple tarafında `com.cizbil.app` kimliğinde **Associated Domains** yetkisi açık olmalı (Xcode/imzalama bunu ister). Uygulama tarafı: iOS `App.entitlements`, Android `AndroidManifest.xml`, istemci `client/src/lib/inviteLinks.ts`.
+
 ## Oyun modları
 
 - **🎨 Klasik** (en az 2 kişi): Sırayla biri çizer, diğerleri sohbetten tahmin eder.

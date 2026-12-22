@@ -14,6 +14,13 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "24"
+      # Davet linkleri uygulamayı açsın (gizli değil, hesaba özel; panelden girilir, boşsa özellik kapalı).
+      # Apple Team ID, ör. A1B2C3D4E5 (developer.apple.com → Membership)
+      - key: APPLE_TEAM_ID
+        sync: false
+      # SHA-256 parmak izi, ör. AA:BB:… (Play Console → Uygulama bütünlüğü → Uygulama imzalama); birden çoksa virgülle
+      - key: ANDROID_CERT_SHA256
+        sync: false
       # GET /stats anahtarı (anonim kullanım özeti). Değeri Render panelinden girilir, depoya yazılmaz.
       - key: STATS_TOKEN
         sync: false
