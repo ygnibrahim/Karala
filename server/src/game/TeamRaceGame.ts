@@ -25,11 +25,7 @@ export interface TeamRacePlayer {
 
 /** Sohbet mesajının ne olacağı: oda bu karara göre kime ileteceğini seçer. */
 export type TeamChatAction =
-  | { kind: 'team'; team: TeamId }
-  | { kind: 'all' }
-  | { kind: 'blocked' }
-  | { kind: 'close' }
-  | { kind: 'correct' };
+  { kind: 'team'; team: TeamId } | { kind: 'all' } | { kind: 'blocked' } | { kind: 'close' } | { kind: 'correct' };
 
 /** Oyunun odayla konuştuğu noktalar (oyun mantığı socket'lerden habersizdir). */
 export interface TeamRaceHooks {
