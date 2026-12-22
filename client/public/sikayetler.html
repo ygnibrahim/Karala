@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Sadece oyunun sahibi için: arama motorlarında görünmesin, başka siteye adres sızmasın. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Çizbil · Şikâyetler</title>
+    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
+    <link rel="stylesheet" href="/rapor.css" />
+    <script src="/sikayetler.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Çizbil <span>şikâyetler</span></h1>
+        <p class="sub">Kullanım koşulları gereği her şikâyet 24 saat içinde incelenir</p>
+      </header>
+
+      <p id="durum" class="durum" role="status" hidden></p>
+
+      <form id="anahtar-form" class="kart" hidden>
+        <label for="anahtar">Yönetici anahtarı (Render'daki <code>ADMIN_TOKEN</code>)</label>
+        <input id="anahtar" type="password" autocomplete="off" spellcheck="false" required />
+        <button type="submit">Şikâyetleri aç</button>
+        <p class="not">Anahtar sadece bu cihazda saklanır.</p>
+      </form>
+
+      <section id="liste-bolumu" hidden>
+        <h2 id="ozet">Şikâyetler</h2>
+        <ul id="liste" class="sikayetler"></ul>
+        <p class="not">
+          Liste <span id="baslangic"></span> tarihinden beri gelen şikâyetleri gösterir; sunucu yeniden başlayınca (yayın, ayar
+          değişikliği) sıfırlanır. Daha eskiler Render → karala → Logs'ta <code>player-report</code> aramasıyla görülür.
+        </p>
+        <div class="dugmeler">
+          <button id="yenile" type="button">Yenile</button>
+          <button id="unut" type="button" class="ikincil">Anahtarı bu cihazdan sil</button>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

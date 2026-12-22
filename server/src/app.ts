@@ -8,9 +8,11 @@ import type { ClientToServer, ServerToClient } from '@shared';
 import express, { type RequestHandler } from 'express';
 import helmet from 'helmet';
 import { Server } from 'socket.io';
-import { CORS_ORIGINS, HTTP_RATE_LIMITS, IS_HOSTED, SERVER_LIMITS, STATS_TOKEN, VERSION } from './config';
+import { ADMIN_TOKEN, CORS_ORIGINS, HTTP_RATE_LIMITS, IS_HOSTED, SERVER_LIMITS, STATS_TOKEN, VERSION } from './config';
 import type { IO } from './game/Room';
 import { RoomManager } from './game/RoomManager';
+import { ReportStore } from './moderation/ReportStore';
+import { defaultReportSink } from './moderation/reports';
 import { requestIp } from './socket/clientIp';
 import { KeyedRateLimiter } from './socket/KeyedRateLimiter';
 import { registerHandlers } from './socket/registerHandlers';
@@ -32,6 +34,10 @@ export interface ServerOptions {
   stats?: UsageStats;
   /** /stats anahtarı; null ise /stats 404 döner. */
   statsToken?: string | null;
+  /** Son şikâyetler (testlerde sahte saat verilebilir). */
+  reports?: ReportStore;
+  /** /admin/reports anahtarı; null ise adres 404 döner. */
+  adminToken?: string | null;
 }
 
 /** Gün bitişini olay gelmese de yakalamak için sayaç bu aralıkla kontrol edilir. */
@@ -44,10 +50,28 @@ function tokenMatches(header: string | undefined, token: string): boolean {
   return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
+/** Anahtarla korunan adres: anahtar tanımlı değilse yokmuş gibi 404, eksik ya da yanlışsa 401. */
+function requireToken(token: string | null): RequestHandler {
+  return (req, res, next) => {
+    if (!token) {
+      res.status(404).end();
+      return;
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    if (!tokenMatches(req.get('authorization'), token)) {
+      res.status(401).json({ error: 'unauthorized' });
+      return;
+    }
+    next();
+  };
+}
+
 export function createKaralaServer({
   serveClient = true,
   stats = new UsageStats(),
   statsToken = STATS_TOKEN,
+  reports = new ReportStore(),
+  adminToken = ADMIN_TOKEN,
 }: ServerOptions = {}): KaralaServer {
   const app = express();
   app.disable('x-powered-by');
@@ -92,7 +116,10 @@ export function createKaralaServer({
     cors: { origin: CORS_ORIGINS?.length ? CORS_ORIGINS : true },
     maxHttpBufferSize: SERVER_LIMITS.maxMessageBytes,
   });
-  const rooms = new RoomManager(io, stats);
+  const rooms = new RoomManager(io, stats, (record) => {
+    defaultReportSink(record);
+    reports.add(record);
+  });
   registerHandlers(io, rooms, stats);
   const statsTimer = setInterval(() => stats.rollover(), STATS_TICK_MS);
   statsTimer.unref();
@@ -103,17 +130,13 @@ export function createKaralaServer({
   });
 
   // Anonim günlük kullanım özeti (sadece toplam sayılar). Anahtar tanımlı değilse adres yokmuş gibi davranır.
-  app.get('/stats', rateLimit('stats'), (req, res) => {
-    if (!statsToken) {
-      res.status(404).end();
-      return;
-    }
-    res.setHeader('Cache-Control', 'no-store');
-    if (!tokenMatches(req.get('authorization'), statsToken)) {
-      res.status(401).json({ error: 'unauthorized' });
-      return;
-    }
+  app.get('/stats', rateLimit('stats'), requireToken(statsToken), (_req, res) => {
     res.json({ timeZone: 'Europe/Istanbul', today: stats.today(), days: stats.days() });
+  });
+
+  // Son şikâyetler (sayfası: client/public/sikayetler.html).
+  app.get('/admin/reports', rateLimit('admin'), requireToken(adminToken), (_req, res) => {
+    res.json({ since: reports.since, reports: reports.list() });
   });
 
   // Derlenmiş istemciyi de aynı adresten sun.

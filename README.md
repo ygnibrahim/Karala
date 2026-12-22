@@ -107,6 +107,8 @@ Kontrollerden biri kırmızıysa ya da onay verilmezse canlı site eski sürümd
   - **🔇 Sessize al:** O kişinin mesajları sadece senin ekranında gizlenir; kişi bunu bilmez.
   - **🚩 Bildir:** Sebep seçilir (küfür, uygunsuz çizim, spam, diğer). Bildirim, kişinin son mesajlarıyla birlikte sunucu kaydına yazılır (Render → Logs, `player-report`). Gizli oturum anahtarı ve IP yazılmaz. Odadaki diğer oyuncuların **yarısı** aynı kişiyi bildirirse kişi otomatik çıkarılır ve geri giremez.
   - **🚪 Odadan çıkar** (sadece oda sahibi): Çıkarılan aynı odaya geri giremez.
+- **Şikâyetleri görmek:** https://cizbil.com/sikayetler (telefona uygun, arama motorlarına kapalı). Anahtar bir kez girilir, o cihazda hatırlanır: Render → Environment → `ADMIN_TOKEN` (tanımlı değilse `GET /admin/reports` 404 döner; `Authorization: Bearer` ile JSON olarak da alınır). Her şikâyette zaman, oda kodu, takma ad, sebep ve oyuncunun son en fazla 8 mesajı vardır; IP, cihaz/oturum kimliği ve şikâyet edenin adı yoktur.
+- **Yeniden başlatmada ne olur:** Render'da kalıcı disk yoktur; liste (en fazla 200 şikâyet, 30 gün) bellektedir ve her yayında, ayar değişikliğinde ya da yeniden başlatmada **sıfırlanır**. Şikâyetler kaybolmaz: her biri gelir gelmez Render loglarına da yazılır (Logs'ta `player-report` araması; plana göre 7–30 gün saklanır). 24 saat sözü için sayfaya günde bir, bir de **yayın öncesinde** bakılmalı.
 
 ## Gizlilik ve KVKK
 
