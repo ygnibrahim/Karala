@@ -128,16 +128,18 @@ export function inviteLink(code: string): string {
 }
 
 /**
- * Gizlilik sayfasının adresi. Paketli uygulamada (Capacitor) sayfa telefonun içinden açılır ve yeni pencere
+ * Yasal sayfaların (gizlilik, kullanım koşulları) adresi. Paketli uygulamada (Capacitor) sayfa telefonun içinden açılır ve yeni pencere
  * açan bağlantılar (target="_blank") sistem tarayıcısına verilir: iOS uygulama içi adresi açamaz, bağlantı
  * hiçbir şey yapmaz. Bu yüzden uygulamada canlı sitedeki sayfa verilir, Safari/Chrome'da açılır.
  */
-export function privacyUrl(lang: string): string {
-  const page = lang === 'tr' ? '/gizlilik.html' : '/privacy.html';
+function legalUrl(page: string): string {
   if (!Capacitor.isNativePlatform()) return page;
   const base = (import.meta.env.VITE_PUBLIC_URL as string | undefined) || (import.meta.env.VITE_SERVER_URL as string | undefined);
   return base ? `${base.replace(/\/$/, '')}${page}` : page;
 }
+
+export const privacyUrl = (lang: string): string => legalUrl(lang === 'tr' ? '/gizlilik.html' : '/privacy.html');
+export const termsUrl = (lang: string): string => legalUrl(lang === 'tr' ? '/kosullar.html' : '/terms.html');
 
 /** "Bu cihazdaki bilgilerimi sil": oyunun bu cihazda tuttuğu her şeyi (profil, tercihler, oturum) siler. */
 export function clearLocalData(): void {

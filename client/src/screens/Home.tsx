@@ -1,11 +1,12 @@
-import { AVATAR_COLORS, AVATAR_FACES, type ErrorCode, LANGUAGES } from '@shared';
+import { AVATAR_COLORS, AVATAR_FACES, type ErrorCode } from '@shared';
 import { useState } from 'react';
 import AvatarBadge from '../components/common/AvatarBadge';
 import InstallButton from '../components/common/InstallButton';
+import LangSwitch from '../components/common/LangSwitch';
 import SoundToggle from '../components/common/SoundToggle';
 import { play } from '../effects/sound';
-import { setLang, useLang, useT } from '../i18n';
-import { clearLocalData, type Profile, privacyUrl } from '../lib/session';
+import { useLang, useT } from '../i18n';
+import { clearLocalData, type Profile, privacyUrl, termsUrl } from '../lib/session';
 
 /** Ana ekranda gösterilebilecek hatalar: sunucunun kodları + istemcinin kendi durumları. */
 export type HomeError = ErrorCode | 'unreachable' | 'kickedByHost';
@@ -37,20 +38,7 @@ export default function Home({ profile, onProfile, initialCode, busy, error, onC
   return (
     <div className="home">
       <div className="corner home-corner">
-        <fieldset className="lang-switch" aria-label={t('lang.switch')}>
-          {LANGUAGES.map((l) => (
-            <button
-              type="button"
-              key={l}
-              className={l === lang ? 'active' : ''}
-              aria-pressed={l === lang}
-              title={t(`lang.${l}`)}
-              onClick={() => setLang(l)}
-            >
-              {l.toUpperCase()}
-            </button>
-          ))}
-        </fieldset>
+        <LangSwitch />
         <SoundToggle />
       </div>
       <h1 className="logo">
@@ -162,6 +150,10 @@ export default function Home({ profile, onProfile, initialCode, busy, error, onC
         <span className="home-footer-links">
           <a href={privacyUrl(lang)} target="_blank" rel="noopener">
             {t('home.privacy')}
+          </a>
+          <span aria-hidden="true">·</span>
+          <a href={termsUrl(lang)} target="_blank" rel="noopener">
+            {t('home.terms')}
           </a>
           <span aria-hidden="true">·</span>
           <button

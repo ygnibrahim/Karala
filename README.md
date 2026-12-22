@@ -5,7 +5,7 @@ Tarayıcıda ve Android/iOS'ta aynı kodla çalışır.
 
 **▶ Hemen oyna: https://cizbil.com**
 
-> Ücretsiz sunucu 15 dk kullanılmazsa uyur; ilk açılış ~50 sn sürebilir.
+> Sunucu Render Starter planında çalışır ve uyumaz; oyun beklemeden açılır.
 
 ## Klasör yapısı
 
@@ -122,6 +122,7 @@ Ayrıca Apple tarafında `com.cizbil.app` kimliğinde **Associated Domains** yet
 
 ## Gizlilik ve KVKK
 
+- Kullanım koşulları: `/kosullar` (TR) ve `/terms` (EN). Oyuncu ilk açılışta bunları onaylamadan oyuna giremez; onay cihazda sürümüyle saklanır (`karala.terms`). Koşullar değişince **iki sayfadaki** `data-terms-version` ile `client/src/lib/terms.ts` içindeki `TERMS_VERSION` birlikte artırılır: herkese yeniden sorulur.
 - Gizlilik politikası ve KVKK aydınlatma metni: `/gizlilik` (TR) ve `/privacy` (EN), yani https://cizbil.com/gizlilik. Kaynak: `client/public/gizlilik.html`, `privacy.html`. Mağaza sayfalarına bu adresler yazılır.
 - Metinlerdeki **[sarı yer tutucular]** (veri sorumlusu adı, iletişim e-postası) mağazaya çıkmadan önce doldurulmalı.
 - Şu an hesap, çerez, reklam ya da üçüncü taraf analiz aracı yok (reklam ileride eklenecek; vaat olarak yazılmaz).
