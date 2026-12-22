@@ -3,6 +3,7 @@ import type { ReactionKind } from '@shared';
 import { useEffect, useRef, useState } from 'react';
 import { play } from '../../effects/sound';
 import { useT } from '../../i18n';
+import { blockedPlayers } from '../../lib/blocked';
 import { socket } from '../../lib/socket';
 
 const EMOJI: Record<ReactionKind, string> = { like: '👍', dislike: '👎' };
@@ -25,7 +26,8 @@ export function ReactionLayer() {
   const [floaters, setFloaters] = useState<Floater[]>([]);
 
   useEffect(() => {
-    const onReaction = ({ kind, name }: { kind: ReactionKind; name: string }) => {
+    const onReaction = ({ kind, name, fromKey }: { kind: ReactionKind; name: string; fromKey: string }) => {
+      if (blockedPlayers().has(fromKey)) return;
       const f = { id: ++nextId, emoji: EMOJI[kind], name, left: 10 + Math.random() * 80 };
       setFloaters((list) => [...list, f]);
       setTimeout(() => setFloaters((list) => list.filter((x) => x.id !== f.id)), FLOAT_MS);

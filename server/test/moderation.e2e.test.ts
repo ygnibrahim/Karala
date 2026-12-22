@@ -179,7 +179,7 @@ describe('oyuncu bildirme', () => {
     expect(reports[0]).toMatchObject({ autoKicked: false });
   });
 
-  it('sohbet mesajında yazanın kimliği vardır (sessize alma için)', async () => {
+  it('sohbet mesajında yazanın kimliği vardır', async () => {
     const game = await setupRoom(ts, 1);
     game.others[0].socket.emit('chat:send', 'merhaba');
     const m = await waitFor<ChatMessage>(game.host, 'chat:message', (x) => x.text === 'merhaba');

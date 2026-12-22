@@ -17,24 +17,32 @@ export interface Shape {
   y2: number;
 }
 
+/**
+ * Ortak tuvalde (Sahtekâr) işlemi yapanın engelleme kodu. Sunucu ekler; istemciden gelen değer doğrulamada atılır.
+ * Diğer modlarda tuvalin tek çizeni vardır, bu alan boştur.
+ */
+interface Authored {
+  by?: string;
+}
+
 export type DrawOp =
-  | { t: 'start'; color: string; size: number; x: number; y: number }
+  | ({ t: 'start'; color: string; size: number; x: number; y: number } & Authored)
   | { t: 'move'; pts: number[] }
-  | { t: 'fill'; color: string; x: number; y: number }
-  | ({ t: 'shape' } & Shape)
+  | ({ t: 'fill'; color: string; x: number; y: number } & Authored)
+  | ({ t: 'shape' } & Shape & Authored)
   | { t: 'undo' }
   | { t: 'clear' };
 
 export type DrawItem =
-  | { k: 'stroke'; color: string; size: number; pts: number[] }
-  | { k: 'fill'; color: string; x: number; y: number }
-  | ({ k: 'shape' } & Shape);
+  | ({ k: 'stroke'; color: string; size: number; pts: number[] } & Authored)
+  | ({ k: 'fill'; color: string; x: number; y: number } & Authored)
+  | ({ k: 'shape' } & Shape & Authored);
 
 /** Bir çizim işlemini geçmişe uygular (yerinde değiştirir). */
 export function applyOp(items: DrawItem[], op: DrawOp): void {
   switch (op.t) {
     case 'start':
-      items.push({ k: 'stroke', color: op.color, size: op.size, pts: [op.x, op.y] });
+      items.push({ k: 'stroke', color: op.color, size: op.size, pts: [op.x, op.y], ...(op.by && { by: op.by }) });
       break;
     case 'move': {
       const last = items[items.length - 1];
@@ -42,7 +50,7 @@ export function applyOp(items: DrawItem[], op: DrawOp): void {
       break;
     }
     case 'fill':
-      items.push({ k: 'fill', color: op.color, x: op.x, y: op.y });
+      items.push({ k: 'fill', color: op.color, x: op.x, y: op.y, ...(op.by && { by: op.by }) });
       break;
     case 'shape': {
       const { t: _t, ...shape } = op;

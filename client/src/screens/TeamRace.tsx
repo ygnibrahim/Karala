@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import Board from '../components/board/Board';
 import AnimatedNumber from '../components/common/AnimatedNumber';
 import AvatarBadge from '../components/common/AvatarBadge';
+import BlockedNotice from '../components/common/BlockedNotice';
 import DrawingView from '../components/common/DrawingView';
 import PlayerActions from '../components/common/PlayerActions';
 import Chat from '../components/game/Chat';
@@ -13,6 +14,7 @@ import TopBar from '../components/game/TopBar';
 import { play } from '../effects/sound';
 import { useCountdown } from '../hooks/useCountdown';
 import { useT } from '../i18n';
+import { isBlockedId, useBlocked } from '../lib/blocked';
 import type { GameData } from '../types';
 
 const URGENT_SECONDS = 10;
@@ -24,6 +26,7 @@ export default function TeamRace({ data }: { data: GameData }) {
   const teams = room.teams;
   const race = teams?.race;
   const { seconds, progress } = useCountdown(room, stateAt);
+  const blocked = useBlocked();
   const drawing = race?.stage === 'draw';
 
   useEffect(() => {
@@ -65,6 +68,7 @@ export default function TeamRace({ data }: { data: GameData }) {
       <main className="main-board">
         <Board
           canDraw={iAmDrawer && drawing}
+          hidden={!!myTeam && isBlockedId(blocked, race.drawers[myTeam])}
           overlay={
             race.stage === 'intro' ? (
               <Intro race={race} myTeam={myTeam} word={word} nameOf={nameOf} />
@@ -162,6 +166,7 @@ function Result({
   nameOf: (id: string | null) => string;
 }) {
   const t = useT();
+  const blocked = useBlocked();
   const r = race.result;
   if (!r) return null;
   const headline = !r.winner
@@ -178,7 +183,7 @@ function Result({
       <div className="team-drawings">
         {TEAM_IDS.map((team) => (
           <figure key={team} className={`team-drawing ${team}${r.winner === team ? ' winner' : ''}`}>
-            <DrawingView drawing={r.drawings[team]} />
+            {isBlockedId(blocked, race.drawers[team]) ? <BlockedNotice /> : <DrawingView drawing={r.drawings[team]} />}
             <figcaption>
               {t(`team.${team}`)}
               {r.winner === team && ' 🏆'}
@@ -232,7 +237,13 @@ function TeamRoster({
                       <span className="score">{t('common.points', { n: p.score })}</span>
                     </span>
                     {drawer && <span className="tag">✏️</span>}
-                    <PlayerActions viewerIsHost={viewerIsHost} viewerId={meId} targetId={p.id} targetName={p.name} />
+                    <PlayerActions
+                      viewerIsHost={viewerIsHost}
+                      viewerId={meId}
+                      targetId={p.id}
+                      targetName={p.name}
+                      targetKey={p.blockKey}
+                    />
                   </li>
                 );
               })}

@@ -1,10 +1,10 @@
-// Oyuncu listelerindeki "⋯" butonu: sessize al, bildir ve (oda sahibi için) odadan çıkar.
+// Oyuncu listelerindeki "⋯" butonu: engelle, bildir ve (oda sahibi için) odadan çıkar.
 // Menü ekranın ortasında açılır: kaydırılan dar listelerde kesilmez.
 import type { ReportReason } from '@shared';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { type Key, useT } from '../../i18n';
-import { toggleMuted, useMuted } from '../../lib/muted';
+import { blockPlayer, unblockPlayer, useBlocked } from '../../lib/blocked';
 import { socket } from '../../lib/socket';
 
 interface Props {
@@ -13,6 +13,8 @@ interface Props {
   viewerId: string;
   targetId: string;
   targetName: string;
+  /** Oyuncunun odalar arasında değişmeyen engelleme kodu. */
+  targetKey: string;
 }
 
 const REASONS: { id: ReportReason; label: Key }[] = [
@@ -22,18 +24,18 @@ const REASONS: { id: ReportReason; label: Key }[] = [
   { id: 'other', label: 'report.other' },
 ];
 
-export default function PlayerActions({ viewerIsHost, viewerId, targetId, targetName }: Props) {
+export default function PlayerActions({ viewerIsHost, viewerId, targetId, targetName, targetKey }: Props) {
   const t = useT();
   const [open, setOpen] = useState(false);
-  const muted = useMuted();
+  const blocked = useBlocked();
   if (viewerId === targetId) return null;
-  const isMuted = muted.has(targetId);
+  const isBlocked = blocked.has(targetKey);
 
   return (
     <>
-      {isMuted && (
-        <span className="muted-badge" title={t('actions.muted')}>
-          🔇
+      {isBlocked && (
+        <span className="muted-badge" title={t('actions.blocked')}>
+          🚫
         </span>
       )}
       <button
@@ -53,9 +55,10 @@ export default function PlayerActions({ viewerIsHost, viewerId, targetId, target
         createPortal(
           <ActionSheet
             name={targetName}
-            isMuted={isMuted}
+            isBlocked={isBlocked}
             canKick={viewerIsHost}
-            onMute={() => toggleMuted(targetId)}
+            onBlock={() => blockPlayer(targetKey, targetName)}
+            onUnblock={() => unblockPlayer(targetKey)}
             onReport={(reason) => socket.emit('player:report', targetId, reason)}
             onKick={() => socket.emit('room:kick', targetId)}
             onClose={() => setOpen(false)}
@@ -68,17 +71,18 @@ export default function PlayerActions({ viewerIsHost, viewerId, targetId, target
 
 interface SheetProps {
   name: string;
-  isMuted: boolean;
+  isBlocked: boolean;
   canKick: boolean;
-  onMute: () => void;
+  onBlock: () => void;
+  onUnblock: () => void;
   onReport: (reason: ReportReason) => void;
   onKick: () => void;
   onClose: () => void;
 }
 
-function ActionSheet({ name, isMuted, canKick, onMute, onReport, onKick, onClose }: SheetProps) {
+function ActionSheet({ name, isBlocked, canKick, onBlock, onUnblock, onReport, onKick, onClose }: SheetProps) {
   const t = useT();
-  const [step, setStep] = useState<'menu' | 'report' | 'kick'>('menu');
+  const [step, setStep] = useState<'menu' | 'report' | 'kick' | 'blocked'>('menu');
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
@@ -99,10 +103,23 @@ function ActionSheet({ name, isMuted, canKick, onMute, onReport, onKick, onClose
         <h3 className="sheet-title">{name}</h3>
         {step === 'menu' && (
           <div className="sheet-actions">
-            <button type="button" className="btn btn-secondary" onClick={done(onMute)}>
-              {isMuted ? t('actions.unmute') : t('actions.mute')}
-            </button>
-            <p className="muted small">{isMuted ? t('actions.unmuteHint') : t('actions.muteHint')}</p>
+            {isBlocked ? (
+              <button type="button" className="btn btn-secondary" onClick={done(onUnblock)}>
+                {t('actions.unblock')}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => {
+                  onBlock();
+                  setStep('blocked');
+                }}
+              >
+                {t('actions.block')}
+              </button>
+            )}
+            <p className="muted small">{isBlocked ? t('actions.unblockHint') : t('actions.blockHint')}</p>
             <button type="button" className="btn btn-ghost sheet-danger" onClick={() => setStep('report')}>
               {t('actions.report')}
             </button>
@@ -111,6 +128,15 @@ function ActionSheet({ name, isMuted, canKick, onMute, onReport, onKick, onClose
                 {t('actions.kick')}
               </button>
             )}
+          </div>
+        )}
+        {step === 'blocked' && (
+          <div className="sheet-actions" role="status">
+            <p>{t('actions.blockedDone', { name })}</p>
+            <p className="muted small">{t('actions.blockedWhere')}</p>
+            <button type="button" className="btn btn-secondary" onClick={done(onUnblock)}>
+              {t('actions.blockUndo')}
+            </button>
           </div>
         )}
         {step === 'report' && (
@@ -131,8 +157,12 @@ function ActionSheet({ name, isMuted, canKick, onMute, onReport, onKick, onClose
             </button>
           </div>
         )}
-        <button type="button" className="btn btn-ghost" onClick={step === 'menu' ? onClose : () => setStep('menu')}>
-          {step === 'menu' ? t('common.close') : t('common.back')}
+        <button
+          type="button"
+          className="btn btn-ghost"
+          onClick={step === 'menu' || step === 'blocked' ? onClose : () => setStep('menu')}
+        >
+          {step === 'menu' || step === 'blocked' ? t('common.close') : t('common.back')}
         </button>
       </div>
     </div>

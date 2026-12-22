@@ -114,7 +114,8 @@ describe('Sahtekâr uçtan uca', () => {
     turn.socket.emit('draw:op', { t: 'clear' });
     turn.socket.emit('draw:op', { t: 'undo' });
     await settle();
-    expect(eventsOf(watcher.socket, 'draw:op')).toEqual(stroke);
+    // Çizgiler aynen gelir (sunucu ayrıca sahibinin engelleme kodunu ekler: by).
+    expect(eventsOf(watcher.socket, 'draw:op')).toMatchObject(stroke);
 
     turn.socket.emit('imp:done');
     const nextTurn = await currentTurn(s, turn.id);

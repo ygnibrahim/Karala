@@ -3,12 +3,14 @@ import { type DrawOp, LIMITS, type RoomState, type TelephoneStepKind, type Telep
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import Board from '../components/board/Board';
 import AvatarBadge from '../components/common/AvatarBadge';
+import BlockedNotice from '../components/common/BlockedNotice';
 import DrawingView from '../components/common/DrawingView';
 import PlayerActions from '../components/common/PlayerActions';
 import TopBar from '../components/game/TopBar';
 import { play } from '../effects/sound';
 import { useCountdown } from '../hooks/useCountdown';
 import { type Key, useT } from '../i18n';
+import { isBlockedId, previousAuthor, useBlocked } from '../lib/blocked';
 import { socket } from '../lib/socket';
 import type { GameData } from '../types';
 
@@ -29,6 +31,7 @@ export default function Telephone({ data }: { data: GameData }) {
   const tp = room.telephone;
   const { timeLeftMs, seconds, progress } = useCountdown(room, stateAt);
   const urgent = seconds <= 10;
+  const blocked = useBlocked();
 
   useEffect(() => {
     if (urgent && seconds > 0 && seconds <= 5 && task && !task.submitted) play(seconds <= 3 ? 'tickHigh' : 'tick');
@@ -36,6 +39,8 @@ export default function Telephone({ data }: { data: GameData }) {
 
   if (!tp) return null;
   const isParticipant = tp.participants.includes(meId);
+  // Önüme gelen yazı/çizim engellediğim oyuncununsa gizlenir; zincir kopmasın diye kendi uydurduğuyla devam eder.
+  const hidePrompt = isBlockedId(blocked, previousAuthor(tp.participants, meId));
   const done = !task || task.submitted || tp.submitted.includes(meId);
 
   return (
@@ -59,9 +64,9 @@ export default function Telephone({ data }: { data: GameData }) {
         ) : done || !task ? (
           <Waiting room={room} />
         ) : task.kind === 'draw' ? (
-          <DrawStep key={task.step} task={task} />
+          <DrawStep key={task.step} task={task} hidePrompt={hidePrompt} />
         ) : (
-          <TextStep key={task.step} task={task} timeLeftMs={timeLeftMs} />
+          <TextStep key={task.step} task={task} timeLeftMs={timeLeftMs} hidePrompt={hidePrompt} />
         )}
       </main>
 
@@ -70,7 +75,7 @@ export default function Telephone({ data }: { data: GameData }) {
   );
 }
 
-function TextStep({ task, timeLeftMs }: { task: TelephoneTask; timeLeftMs: number }) {
+function TextStep({ task, timeLeftMs, hidePrompt }: { task: TelephoneTask; timeLeftMs: number; hidePrompt: boolean }) {
   const t = useT();
   const [text, setText] = useState('');
   const sentRef = useRef(false);
@@ -99,7 +104,11 @@ function TextStep({ task, timeLeftMs }: { task: TelephoneTask; timeLeftMs: numbe
       {drawing ? (
         <>
           <h2>{t('tp.whatIsIt')}</h2>
-          <DrawingView drawing={drawing} className="tp-drawing" />
+          {hidePrompt ? (
+            <BlockedNotice className="tp-drawing" hint={t('blocked.tpGuess')} />
+          ) : (
+            <DrawingView drawing={drawing} className="tp-drawing" />
+          )}
         </>
       ) : (
         <>
@@ -136,7 +145,7 @@ function TextStep({ task, timeLeftMs }: { task: TelephoneTask; timeLeftMs: numbe
   );
 }
 
-function DrawStep({ task }: { task: TelephoneTask }) {
+function DrawStep({ task, hidePrompt }: { task: TelephoneTask; hidePrompt: boolean }) {
   const t = useT();
   const [sending, setSending] = useState(false);
   const prompt = task.prompt && 'text' in task.prompt ? task.prompt.text : '';
@@ -151,7 +160,15 @@ function DrawStep({ task }: { task: TelephoneTask }) {
   return (
     <div className="tp-draw">
       <div className="tp-prompt">
-        {t('tp.drawPrompt')} <strong>{prompt}</strong>
+        {hidePrompt ? (
+          <>
+            🚫 {t('blocked.hidden')} {t('blocked.tpDraw')}
+          </>
+        ) : (
+          <>
+            {t('tp.drawPrompt')} <strong>{prompt}</strong>
+          </>
+        )}
       </div>
       <Board canDraw={!sending} onOp={sendOp} />
       <button type="button" className="btn btn-primary btn-big" disabled={sending} onClick={finish}>
@@ -196,7 +213,7 @@ function PlayerProgress({ room, meId }: { room: RoomState; meId: string }) {
             <span role="img" aria-label={finished ? t('tp.finished') : t('tp.thinking')}>
               {finished ? '✅' : '✏️'}
             </span>
-            <PlayerActions viewerIsHost={viewerIsHost} viewerId={meId} targetId={id} targetName={p.name} />
+            <PlayerActions viewerIsHost={viewerIsHost} viewerId={meId} targetId={id} targetName={p.name} targetKey={p.blockKey} />
           </li>
         );
       })}

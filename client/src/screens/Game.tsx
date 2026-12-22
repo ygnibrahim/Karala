@@ -10,6 +10,7 @@ import WordArea from '../components/game/WordArea';
 import { play } from '../effects/sound';
 import { useCountdown } from '../hooks/useCountdown';
 import { useT } from '../i18n';
+import { isBlockedId, useBlocked } from '../lib/blocked';
 import type { GameData } from '../types';
 
 /** Bu saniyeden itibaren sayaç kırmızıya döner. */
@@ -20,6 +21,7 @@ const TICK_SECONDS = 5;
 export default function Game({ data }: { data: GameData }) {
   const t = useT();
   const { room, meId, secret, choices, stateAt } = data;
+  const blocked = useBlocked();
 
   const drawer = room.players.find((p) => p.id === room.drawerId);
   const me = room.players.find((p) => p.id === meId);
@@ -51,6 +53,7 @@ export default function Game({ data }: { data: GameData }) {
       <main className="main-board">
         <Board
           canDraw={iAmDrawer && drawing}
+          hidden={isBlockedId(blocked, room.drawerId)}
           overlay={
             room.phase === 'choosing' || room.phase === 'turnEnd' ? (
               <TurnOverlay room={room} iAmDrawer={iAmDrawer} choices={choices} seconds={seconds} />

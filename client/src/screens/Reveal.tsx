@@ -1,15 +1,18 @@
 // Kırık Telefon gösterimi: zincirler adım adım açılır, herkes gülebilir, oda sahibi ilerletir.
 import { useEffect, useRef, useState } from 'react';
+import BlockedNotice from '../components/common/BlockedNotice';
 import DrawingView from '../components/common/DrawingView';
 import TopBar from '../components/game/TopBar';
 import { play } from '../effects/sound';
 import { useT } from '../i18n';
+import { useBlocked } from '../lib/blocked';
 import { socket } from '../lib/socket';
 import type { GameData } from '../types';
 
 export default function Reveal({ data }: { data: GameData }) {
   const t = useT();
   const { room, meId, reveal } = data;
+  const blocked = useBlocked();
   const info = room.telephone?.reveal;
   const listRef = useRef<HTMLOListElement>(null);
   const [laughedAt, setLaughedAt] = useState<Set<string>>(new Set());
@@ -68,7 +71,9 @@ export default function Reveal({ data }: { data: GameData }) {
               <span className="reveal-author">
                 {i === 0 ? '✍️' : e.kind === 'drawing' ? '🎨' : '🤔'} {e.authorName}
               </span>
-              {e.kind === 'text' ? (
+              {e.authorKey && blocked.has(e.authorKey) ? (
+                <BlockedNotice />
+              ) : e.kind === 'text' ? (
                 <p className="reveal-text">“{e.text}”</p>
               ) : (
                 <DrawingView drawing={e.drawing ?? []} className="reveal-drawing" />

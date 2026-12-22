@@ -3,6 +3,7 @@ import type { AckResult, ChatMessage, ImpostorRole, JoinPayload, RevealData, Roo
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { messageFx, stateFx } from './effects/gameFx';
 import { getLang, useT } from './i18n';
+import { blockedPlayers, rememberPlayers, visibleMessages } from './lib/blocked';
 import { keepServerAwake, reconnectOnReturn } from './lib/connection';
 import { useInviteLinks } from './lib/inviteLinks';
 import { useNativeBack } from './lib/nativeBack';
@@ -134,6 +135,7 @@ export default function App() {
       // Takım modunda yeni tur: önceki turun kelimesi silinsin (yeni çizenlere kelime bu durumdan sonra gelir).
       if (s.teams?.race && lastState.current?.teams?.race?.turn !== s.teams.race.turn) setSecret(null);
       lastState.current = s;
+      rememberPlayers(s.players);
       setRoom(s);
       setStateAt(Date.now());
       if (s.phase === 'choosing' || s.phase === 'lobby') setSecret(null);
@@ -147,7 +149,8 @@ export default function App() {
       setError('kickedByHost');
     };
     const onMessage = (m: ChatMessage) => {
-      messageFx(m);
+      // Engellenen oyuncunun mesajı sesle de haber verilmez.
+      if (visibleMessages([m], blockedPlayers()).length > 0) messageFx(m);
       // Turun kelimesi açıklandı: bu cihaz hatırlasın, sonraki odalarda önce bu kelime gelmesin.
       if (m.kind === 'system' && typeof m.vars?.word === 'string') rememberWord(m.vars.word);
       setMessages((list) => [...list.slice(-MAX_MESSAGES), m]);

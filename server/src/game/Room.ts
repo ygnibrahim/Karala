@@ -35,6 +35,7 @@ import { defaultReportSink, type ReportSink } from '../moderation/reports';
 import { pickRandom, randomId, randomItem } from '../utils/random';
 import { isClose, normalizeGuess } from '../utils/text';
 import { applySettings } from '../validation/settings';
+import { blockKeyFor } from './blockKey';
 import { DrawingBuffer } from './DrawingBuffer';
 import { hintsDue, maskWord, maxHints, revealableIndexes } from './hints';
 import { ImpostorGame } from './ImpostorGame';
@@ -53,6 +54,8 @@ export interface Player {
   id: string;
   /** Gizli oturum anahtarı: yeniden bağlanırken oyuncuyu tanımak için. Asla yayınlanmaz. */
   sessionId: string;
+  /** Odalar arasında değişmeyen, herkese açık kod: diğer oyuncular bununla engeller. */
+  blockKey: string;
   socketId: string | null;
   name: string;
   avatar: Avatar;
@@ -114,6 +117,7 @@ export class Room {
   private galleryPoints = 0;
   /** Klasik modda bu turun çizeninin adı: çizen turu yarıda bırakıp çıksa da galeride adı görünsün. */
   private drawerName: string | null = null;
+  private drawerKey: string | null = null;
   private msgId = 0;
   /** Oda sahibinin çıkardığı oyuncuların oturum anahtarları: aynı odaya geri giremezler. */
   private banned = new Set<string>();
@@ -177,6 +181,7 @@ export class Room {
       player = {
         id: randomId(),
         sessionId,
+        blockKey: blockKeyFor(sessionId),
         socketId: socket.id,
         name,
         avatar,
@@ -483,6 +488,7 @@ export class Room {
     this.phase = 'choosing';
     this.drawerId = drawer.id;
     this.drawerName = drawer.name;
+    this.drawerKey = drawer.blockKey;
     this.drewThisRound.add(drawer.sessionId);
     this.word = null;
     this.choices = pickWords(wordPool(this.settings), this.usedWords, 3);
@@ -533,7 +539,7 @@ export class Room {
     const word = this.word ?? '';
     this.phase = 'turnEnd';
     this.turnResult = { word, drawerId: this.drawerId, gains: { ...this.turnGains }, reason };
-    if (word) this.archive(word, this.drawerName, null, this.canvas.items);
+    if (word) this.archive(word, { name: this.drawerName, blockKey: this.drawerKey }, null, this.canvas.items);
     this.setPhaseTimer(TIMING.turnEndMs);
     if (word) this.system('wordWas', { word });
     this.broadcastState();
@@ -558,14 +564,27 @@ export class Room {
   // ---------- Galeri ----------
 
   /** Biten turun çizimini galeriye ekler (boşsa ya da sınır dolduysa eklemez). */
-  private archive(word: string, drawerName: string | null, team: TeamId | null, drawing: DrawItem[], together = false): void {
+  private archive(
+    word: string,
+    drawer: { name: string | null; blockKey: string | null } | null,
+    team: TeamId | null,
+    drawing: DrawItem[],
+    together = false,
+  ): void {
     if (drawing.length === 0 || this.gallery.length >= GALLERY.maxItems) return;
     const points = drawing.reduce((n, it) => n + (it.k === 'stroke' ? it.pts.length / 2 : 1), 0);
     if (this.galleryPoints + points > GALLERY.maxPoints) return;
     this.galleryPoints += points;
     // Kopya: tuval yeni turda sıfırlansa da galerideki çizim değişmesin.
     const copy = drawing.map((it) => (it.k === 'stroke' ? { ...it, pts: [...it.pts] } : { ...it }));
-    this.gallery.push({ word, drawerName, team, together, drawing: copy });
+    this.gallery.push({
+      word,
+      drawerName: drawer?.name ?? null,
+      drawerKey: drawer?.blockKey ?? null,
+      team,
+      together,
+      drawing: copy,
+    });
   }
 
   private clearGallery(): void {
@@ -684,7 +703,7 @@ export class Room {
     const now = Date.now();
     if (now - p.lastReactAt < REACTIONS.cooldownMs) return;
     p.lastReactAt = now;
-    this.io.to(this.code).emit('reaction', { kind, name: p.name });
+    this.io.to(this.code).emit('reaction', { kind, name: p.name, fromKey: p.blockKey });
   }
 
   // ---------- Çizim ----------
@@ -709,6 +728,10 @@ export class Room {
       return true;
     }
     const allowed = this.impostor ? this.impostor.allowOp(playerId, op) : this.canDraw(playerId);
+    if (this.impostor && (op.t === 'start' || op.t === 'fill' || op.t === 'shape')) {
+      // Ortak tuval: her çizginin sahibi belli olsun ki engelleyen oyuncu onu gizleyebilsin.
+      op = { ...op, by: this.findPlayer(playerId)?.blockKey };
+    }
     if (!allowed || !this.canvas.apply(op)) return false;
     socket.to(this.code).emit('draw:op', op);
     this.impostor?.afterOp(op);
@@ -954,7 +977,7 @@ export class Room {
       system: (key, vars) => this.system(key, vars),
       finished: (score) => this.endTeams(score),
       archive: (word, team, drawerId, drawing) =>
-        this.archive(word, drawerId ? (this.findPlayer(drawerId)?.name ?? null) : null, team, drawing),
+        this.archive(word, (drawerId && this.findPlayer(drawerId)) || null, team, drawing),
     });
     this.system('teamsStarted');
     this.teamRace.start();
@@ -1029,6 +1052,7 @@ export class Room {
       phase: this.phase,
       players: this.players.map((p) => ({
         id: p.id,
+        blockKey: p.blockKey,
         name: p.name,
         avatar: p.avatar,
         score: p.score,
@@ -1089,7 +1113,15 @@ export class Room {
   }
 
   private msg(kind: ChatKind, text: string, from?: Player): ChatMessage {
-    return { id: ++this.msgId, kind, text, name: from?.name, color: from?.avatar.color, from: from?.id };
+    return {
+      id: ++this.msgId,
+      kind,
+      text,
+      name: from?.name,
+      color: from?.avatar.color,
+      from: from?.id,
+      fromKey: from?.blockKey,
+    };
   }
 
   /** Sunucunun hazır mesajı: metin yerine kimlik gider, her oyuncu kendi dilinde görür. */

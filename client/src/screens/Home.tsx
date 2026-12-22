@@ -1,6 +1,7 @@
 import { AVATAR_COLORS, AVATAR_FACES, type ErrorCode } from '@shared';
 import { useState } from 'react';
 import AvatarBadge from '../components/common/AvatarBadge';
+import BlockedListButton from '../components/common/BlockedList';
 import InstallButton from '../components/common/InstallButton';
 import LangSwitch from '../components/common/LangSwitch';
 import SoundToggle from '../components/common/SoundToggle';
@@ -167,6 +168,8 @@ export default function Home({ profile, onProfile, initialCode, busy, error, onC
           >
             {t('home.deleteData')}
           </button>
+          <span aria-hidden="true">·</span>
+          <BlockedListButton />
         </span>
       </footer>
     </div>

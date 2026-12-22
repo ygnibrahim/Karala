@@ -40,7 +40,7 @@ Oda kur, linki ya da QR kodu arkadaşlarına gönder, saniyeler içinde oyuna ba
 🔒 GİZLİLİĞİNE SAYGI
 • Hesap açmak, e-posta ya da telefon numarası vermek yok
 • Takma adın, sohbetin ve çizimlerin sadece oyun sürerken tutulur; oda kapanınca silinir
-• Küfür filtresi; oyuncuları sessize alma, bildirme ve oda sahibinin oyuncu çıkarması
+• Küfür filtresi; oyuncuları engelleme, bildirme ve oda sahibinin oyuncu çıkarması
 
 Arkadaş toplantıları, aile akşamları, okul arası ya da uzaktaki arkadaşlarla görüntülü görüşme sırasında oynamak için birebir. Kalemini al, çiz, bil! ✏️
 ```
@@ -88,7 +88,7 @@ Create a room, send the link or QR code to your friends and start playing in sec
 🔒 RESPECTS YOUR PRIVACY
 • No account, no email, no phone number
 • Your nickname, chat and drawings are only kept while the game runs and are deleted when the room closes
-• Profanity filter; mute, report, and the host can remove players
+• Profanity filter; block, report, and the host can remove players
 
 Perfect for parties, family nights, school breaks or playing over a video call. Grab your pencil: draw it, guess it! ✏️
 ```

@@ -47,7 +47,7 @@ export default function PlayerList({ room, meId }: { room: RoomState; meId: stri
               ✅
             </span>
           )}
-          <PlayerActions viewerIsHost={viewerIsHost} viewerId={meId} targetId={p.id} targetName={p.name} />
+          <PlayerActions viewerIsHost={viewerIsHost} viewerId={meId} targetId={p.id} targetName={p.name} targetKey={p.blockKey} />
           {(gains[p.id] ?? 0) > 0 && (
             <span key={`${room.round}-${room.drawerId}`} className="gain-float">
               +{gains[p.id]}

@@ -44,7 +44,13 @@ export default function TeamPicker({ room, meId }: { room: RoomState; meId: stri
                       {p.id === meId && <span className="muted"> {t('common.you')}</span>}
                     </span>
                     {p.isHost && <span title={t('common.host')}>👑</span>}
-                    <PlayerActions viewerIsHost={viewerIsHost} viewerId={meId} targetId={p.id} targetName={p.name} />
+                    <PlayerActions
+                      viewerIsHost={viewerIsHost}
+                      viewerId={meId}
+                      targetId={p.id}
+                      targetName={p.name}
+                      targetKey={p.blockKey}
+                    />
                   </li>
                 ))}
                 {list.length < MIN_PER_TEAM && (
