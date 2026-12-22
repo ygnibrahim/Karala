@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { messageFx, stateFx } from './effects/gameFx';
 import { getLang, useT } from './i18n';
 import { keepServerAwake, reconnectOnReturn } from './lib/connection';
+import { useInviteLinks } from './lib/inviteLinks';
 import { useNativeBack } from './lib/nativeBack';
 import {
   getActiveRoom,
@@ -58,6 +59,8 @@ export default function App() {
   const meIdRef = useRef('');
   /** Kullanıcı odadan çıktı: sunucunun çıkıştan önce yolladığı (geç gelen) oda durumu ekranı geri açmasın. */
   const leftRef = useRef(false);
+  /** Yanıtı beklenen katılma isteğinin oda kodu: aynı davet linki iki kez gelirse ikinci istek gönderilmez. */
+  const joiningRef = useRef<string | null>(null);
 
   const handleAck = useCallback((res: AckResult) => {
     setBusy(false);
@@ -120,6 +123,13 @@ export default function App() {
     const onDisconnect = () => setConnected(false);
     const onState = (s: RoomState) => {
       if (leftRef.current) return;
+      // Davet linkiyle başka odaya geçildi: önceki odanın sohbeti ve kelimesi ekranda kalmasın.
+      if (lastState.current && lastState.current.code !== s.code) {
+        lastState.current = null;
+        setMessages([]);
+        setSecret(null);
+        setCustomWords([]);
+      }
       stateFx(lastState.current, s, meIdRef.current);
       // Takım modunda yeni tur: önceki turun kelimesi silinsin (yeni çizenlere kelime bu durumdan sonra gelir).
       if (s.teams?.race && lastState.current?.teams?.race?.turn !== s.teams.race.turn) setSecret(null);
@@ -190,6 +200,7 @@ export default function App() {
   const enter = (mode: 'create' | 'join', code?: string) => {
     saveProfile(profile);
     leftRef.current = false;
+    joiningRef.current = code ?? null;
     setBusy(true);
     setMessages([]);
     const payload: JoinPayload = { ...profile, sessionId, code, lang: getLang(), recentWords: loadRecentWords() };
@@ -197,12 +208,38 @@ export default function App() {
     socket
       .timeout(ACK_TIMEOUT_MS)
       .emit(mode === 'create' ? 'room:create' : 'room:join', payload, (err: Error | null, res?: AckResult) => {
+        joiningRef.current = null;
         if (err || !res) {
           setBusy(false);
           setError('unreachable');
         } else handleAck(res);
       });
   };
+
+  /** Odadayken gelen davet: sunucu yeni odaya girebilince eskisinden çıkarır; giremezse oyuncu yerinde kalır. */
+  const switchRoom = (code: string) => {
+    joiningRef.current = code;
+    const payload: JoinPayload = { ...profile, sessionId, code, lang: getLang(), recentWords: loadRecentWords() };
+    socket.timeout(ACK_TIMEOUT_MS).emit('room:join', payload, (err: Error | null, res?: AckResult) => {
+      joiningRef.current = null;
+      if (!err && res?.ok) handleAck(res);
+      else window.alert(t(`error.${err || !res || res.ok ? 'unreachable' : res.error}`));
+    });
+  };
+
+  // Uygulama davet linkiyle açıldı: takma ad kayıtlıysa doğrudan odaya gir, değilse adını sorup kodu hazır tut.
+  useInviteLinks((code) => {
+    const current = lastState.current?.code;
+    if (current === code || joiningRef.current === code) return;
+    if (current) {
+      if (window.confirm(t('game.switchConfirm', { code }))) switchRoom(code);
+      return;
+    }
+    setActiveRoom(null);
+    setUrlRoom(code);
+    setInviteCode(code);
+    if (profile.name.trim()) enter('join', code);
+  });
 
   const leave = () => {
     leftRef.current = true;

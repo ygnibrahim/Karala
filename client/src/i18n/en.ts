@@ -136,6 +136,7 @@ export const en: Record<Key, string> = {
 
   // ---- Game screen ----
   'game.leaveConfirm': 'Do you want to leave the game?',
+  'game.switchConfirm': 'Leave this room and join room {code}?',
   'game.leaveLabel': 'Leave game',
   'game.choosingWord': 'Choosing a word…',
   'game.drawThis': 'Draw: {word}',

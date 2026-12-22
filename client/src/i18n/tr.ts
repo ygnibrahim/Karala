@@ -135,6 +135,7 @@ export const tr = {
 
   // ---- Oyun ekranı ----
   'game.leaveConfirm': 'Oyundan çıkmak istiyor musun?',
+  'game.switchConfirm': 'Bu odadan çıkıp {code} odasına girilsin mi?',
   'game.leaveLabel': 'Oyundan çık',
   'game.choosingWord': 'Kelime seçiliyor…',
   'game.drawThis': 'Çiz: {word}',
