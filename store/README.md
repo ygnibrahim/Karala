@@ -7,6 +7,7 @@
 | `assets/icon-512.png`                | Mağaza ikonu                                                                       |
 | `assets/feature-graphic.png`         | Öne çıkan görsel (1024×500), kaynağı `feature-graphic.html`                        |
 | `assets/screenshots/`                | Telefon ekran görüntüleri (1080×1920), gerçek oyundan                              |
+| `assets/screenshots-iphone/`         | App Store ekran görüntüleri (6.9" iPhone, 1320×2868), gerçek oyundan               |
 | `tools/`                             | Görselleri yeniden üreten betikler (headless Chrome; oyun bunları kullanmaz)       |
 
 ## Görselleri yeniden üretmek
@@ -21,6 +22,12 @@ Başka bir terminalde:
 
 ```powershell
 node store/tools/screens.mjs
+```
+
+iPhone boyutunda (`assets/screenshots-iphone/`):
+
+```powershell
+node store/tools/screens.mjs iphone
 ```
 
 ```powershell
