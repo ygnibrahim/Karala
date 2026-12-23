@@ -1,8 +1,9 @@
-# store/ — Play Store hazırlığı
+# store/ — Play Store ve App Store hazırlığı
 
 | Dosya                                | Ne                                                                                 |
 | ------------------------------------ | ---------------------------------------------------------------------------------- |
 | [`play-console.md`](play-console.md) | Adım adım yayın rehberi, form cevapları (veri güvenliği, içerik derecelendirmesi…) |
+| [`app-store.md`](app-store.md)       | App Store metinleri (TR + EN), inceleme notu ve form cevapları                     |
 | [`listing.md`](listing.md)           | Mağaza sayfası metinleri (Türkçe + İngilizce)                                      |
 | `assets/icon-512.png`                | Mağaza ikonu                                                                       |
 | `assets/feature-graphic.png`         | Öne çıkan görsel (1024×500), kaynağı `feature-graphic.html`                        |
