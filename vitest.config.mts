@@ -18,6 +18,9 @@ export default defineConfig({
       TURN_END_MS: '300',
       TEAM_INTRO_MS: '300',
       TEAM_RESULT_MS: '300',
+      BOT_CHOOSE_MS: '50',
+      BOT_STROKE_MS: '2',
+      BOT_GUESS_MS: '100',
     },
   },
 });

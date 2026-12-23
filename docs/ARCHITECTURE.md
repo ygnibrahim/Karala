@@ -35,6 +35,7 @@ server/src/
     TelephoneGame.ts        Kırık Telefon modu (zincirler, adımlar, gösterim)
     ImpostorGame.ts         Sahtekâr modu (roller, sırayla çizgi, oylama, tahmin)
     TeamRaceGame.ts         Çizim Yarışı (iki takım, iki tuval, takım içi sohbet, ilk bilen kazanır)
+    PracticeBot.ts          Deneme odasındaki bot ("Tek başına dene"); hazır resimleri botDrawings.ts'de
     DrawingBuffer.ts        Bir tuvalin çizim geçmişi ve sınırları (iki mod da kullanır)
     RoomManager.ts          Açık odalar
     scoring.ts · hints.ts · wordPicker.ts · wordList.ts   (saf fonksiyonlar)

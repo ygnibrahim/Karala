@@ -32,6 +32,8 @@ export type AckResult = { ok: true; code: string; playerId: string } | { ok: fal
 
 export interface ClientToServer {
   'room:create': (p: JoinPayload, ack: (r: AckResult) => void) => void;
+  /** Tek başına deneme: botlu özel bir oda kurar, oyun hemen başlar. */
+  'room:practice': (p: JoinPayload, ack: (r: AckResult) => void) => void;
   'room:join': (p: JoinPayload, ack: (r: AckResult) => void) => void;
   'room:leave': () => void;
   'room:settings': (s: Partial<Settings>) => void;

@@ -97,6 +97,10 @@ Ayrıca Apple tarafında `com.cizbil.app` kimliğinde **Associated Domains** yet
 - **🕵️ Sahtekâr** (en az 3 kişi): Biri kelimeyi bilmez, sadece kategoriyi bilir. Herkes ortak tuvale sırayla tek çizgi çizer (2 dönüş), sonra sahtekâr oylanır. Yakalanan sahtekâr kelimeyi bilirse kurtulur. Puan: kaçarsa sahtekâra +3, yakalanıp bilirse +2; yakalanıp bilemezse diğerlerine +1, doğru oy verenlere +1 daha.
 - **🏁 Çizim Yarışı** (en az 4 kişi, takımda en az 2): Lobide 🔴/🔵 takım seçilir (oda sahibi karıştırabilir). Her turda iki takımın çizeni aynı kelimeyi aynı anda kendi takımına çizer; herkes sadece kendi takımının tuvalini ve sohbetini görür. İlk bilen takım turu alır, tur sonunda iki çizim yan yana gösterilir. Kişisel puan: bilen +2, kazanan takımın çizeni +1.
 
+### Tek başına deneme
+
+Ana ekrandaki **🤖 Tek başına dene**, botlu özel bir oda açar ve klasik oyunu hemen başlatır: önce Çizbot hazır bir resim çizer, sonra oyuncu çizer ve bot birkaç yanlış tahminden sonra kelimeyi söyler (resmi gerçekten tanımaz). Odaya başkası giremez, istatistiğe sayılmaz, botun bildirilmesi şikâyet listesine düşmez. Bot odadan çıkarılırsa oda sıradan bir odaya döner. Kod: `server/src/game/PracticeBot.ts`; yeni resim eklemek için `botDrawings.ts` (adı iki dilde de kelime listesinde olmalı). Mağaza incelemesinde tek telefonla denemek için de bu kullanılır.
+
 ## Arkadaşlarla oynarken
 
 - **📷 QR ile katılma:** Lobide "QR"ye bas; yanındakiler telefon kamerasıyla okutup doğrudan odaya girer.

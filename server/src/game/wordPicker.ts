@@ -89,3 +89,13 @@ export function categoryOf(word: string, language: Lang = 'tr'): string {
   }
   return CUSTOM_ONLY_CATEGORY;
 }
+
+/** Kelimeyle aynı kategoriden, onunla akraba olmayan n kelime (deneme odasındaki botun yanlış tahminleri). */
+export function decoysFor(word: string, language: Lang, n: number): string[] {
+  const lists = WORD_LISTS[language] ?? WORDS;
+  const list = lists[categoryOf(word, language)] ?? lists.karisik;
+  return pickRandom(
+    list.filter((w) => w !== word && !isRelated(w, word)),
+    n,
+  );
+}

@@ -16,6 +16,11 @@ export function randomId(): string {
   return randomBytes(9).toString('base64url');
 }
 
+/** Gizli oturum anahtarı (istemcinin ürettiğiyle aynı biçimde). */
+export function randomToken(): string {
+  return randomBytes(18).toString('base64url');
+}
+
 /** Listeden tekrarsız n eleman seçer (Fisher–Yates). */
 export function pickRandom<T>(list: readonly T[], n: number): T[] {
   const copy = [...list];

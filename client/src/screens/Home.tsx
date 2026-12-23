@@ -19,10 +19,12 @@ interface Props {
   busy: boolean;
   error: HomeError | null;
   onCreate: () => void;
+  /** Botla tek başına deneme oyunu. */
+  onPractice: () => void;
   onJoin: (code: string) => void;
 }
 
-export default function Home({ profile, onProfile, initialCode, busy, error, onCreate, onJoin }: Props) {
+export default function Home({ profile, onProfile, initialCode, busy, error, onCreate, onPractice, onJoin }: Props) {
   const t = useT();
   const lang = useLang();
   const [code, setCode] = useState(initialCode ?? '');
@@ -127,6 +129,9 @@ export default function Home({ profile, onProfile, initialCode, busy, error, onC
                 {t('home.join')}
               </button>
             </div>
+            <button type="button" className="btn btn-ghost" disabled={!nameOk || busy} onClick={onPractice}>
+              {t('home.practice')}
+            </button>
           </>
         )}
         {!nameOk && <p className="muted small">{t('home.needName')}</p>}

@@ -19,6 +19,7 @@ export type MessageKey =
   | 'autoKicked'
   // Klasik
   | 'gameStarted'
+  | 'practiceStarted'
   | 'drawing'
   | 'wordWas'
   | 'winner'

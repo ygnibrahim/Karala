@@ -30,21 +30,23 @@ import {
   type TurnResult,
 } from '@shared';
 import type { Server, Socket } from 'socket.io';
-import { CHAT, GALLERY, MODERATION, REACTIONS, TEAMS, TIMING } from '../config';
+import { BOT, CHAT, GALLERY, MODERATION, REACTIONS, TEAMS, TIMING } from '../config';
 import { defaultReportSink, type ReportSink } from '../moderation/reports';
-import { pickRandom, randomId, randomItem } from '../utils/random';
+import { pickRandom, randomId, randomItem, randomToken } from '../utils/random';
 import { isClose, normalizeGuess } from '../utils/text';
 import { applySettings } from '../validation/settings';
 import { blockKeyFor } from './blockKey';
+import { botDrawOps, botWords } from './botDrawings';
 import { DrawingBuffer } from './DrawingBuffer';
 import { hintsDue, maskWord, maxHints, revealableIndexes } from './hints';
 import { ImpostorGame } from './ImpostorGame';
 import { uniqueName } from './names';
+import { PracticeBot } from './PracticeBot';
 import { gameOverNote } from './results';
 import { DRAWER_POINTS_PER_GUESS, guessPoints } from './scoring';
 import { TeamRaceGame } from './TeamRaceGame';
 import { TelephoneGame } from './TelephoneGame';
-import { categoryOf, isKnownWord, pickWords, wordPool } from './wordPicker';
+import { categoryOf, decoysFor, isKnownWord, pickWords, wordPool } from './wordPicker';
 
 export type IO = Server<ClientToServer, ServerToClient>;
 export type GameSocket = Socket<ClientToServer, ServerToClient>;
@@ -71,6 +73,9 @@ export interface Player {
 }
 
 export type JoinResult = { ok: true; playerId: string } | { ok: false; error: ErrorCode };
+
+/** Botun gerçek bağlantısı yoktur; hep bağlı görünsün diye bu ad kullanılır. Ona gönderilen olaylar kimseye gitmez. */
+const BOT_SOCKET = 'bot';
 
 const isActiveTurn = (phase: Phase) => phase === 'choosing' || phase === 'drawing';
 const isInGame = (phase: Phase) => phase !== 'lobby' && phase !== 'gameEnd';
@@ -129,6 +134,8 @@ export class Room {
   private hostGraceTimer: NodeJS.Timeout | null = null;
   /** Odadaki herkese giden son mesajlar: sayfayı yenileyen oyuncunun sohbeti boş kalmasın. */
   private chatLog: ChatMessage[] = [];
+  /** Deneme odasındaki bot (diğer odalarda null). */
+  private bot: PracticeBot | null = null;
 
   constructor(
     private readonly io: IO,
@@ -272,7 +279,10 @@ export class Room {
     for (const reporters of this.reports.values()) reporters.delete(playerId);
     if (reason !== 'silent') this.system(reason, { name: p.name });
 
-    if (this.players.length === 0) {
+    if (this.isBot(playerId)) this.removeBot();
+
+    // Odada sadece bot kaldıysa da oda kapanır.
+    if (this.players.every((x) => this.isBot(x.id))) {
       this.dispose();
       this.onEmpty(this);
       return;
@@ -316,15 +326,17 @@ export class Room {
     const others = this.players.length - 1;
     const needed = Math.max(MODERATION.minReportsForAutoKick, Math.ceil(others * MODERATION.autoKickRatio));
     const autoKick = reporters.size >= needed;
-    this.reportSink({
-      room: this.code,
-      reason,
-      target: { id: target.id, name: target.name },
-      reporter: { id: reporter.id, name: reporter.name },
-      recentMessages: [...target.recent],
-      reportCount: reporters.size,
-      autoKicked: autoKick,
-    });
+    // Bot bildirilince teşekkür edilir ama kayda geçmez: incelenecek bir kişi yok, gerçek şikâyetler arasına karışmasın.
+    if (!this.isBot(target.id))
+      this.reportSink({
+        room: this.code,
+        reason,
+        target: { id: target.id, name: target.name },
+        reporter: { id: reporter.id, name: reporter.name },
+        recentMessages: [...target.recent],
+        reportCount: reporters.size,
+        autoKicked: autoKick,
+      });
     // Bildirenin adı kimseye söylenmez; bildirilen kişiye de haber verilmez.
     this.emitTo(reporter, 'chat:message', this.note('system', 'reportThanks'));
     if (autoKick) this.expel(target, true);
@@ -345,6 +357,7 @@ export class Room {
   /** Odanın zamanlayıcılarını durdurur (oda kapanırken). */
   dispose(): void {
     this.stopTicker();
+    this.bot?.stop();
     this.clearDrawerGrace();
     this.clearHostGrace();
     this.telephone?.dispose();
@@ -378,7 +391,7 @@ export class Room {
     if (this.hostGraceTimer) return;
     const host = this.hostId ? this.findPlayer(this.hostId) : undefined;
     if (host?.socketId) return;
-    const next = this.connectedPlayers[0];
+    const next = this.connectedPlayers.find((p) => !this.isBot(p.id));
     if (next && next.id !== this.hostId) {
       this.hostId = next.id;
       this.system('newHost', { name: next.name });
@@ -431,15 +444,18 @@ export class Room {
       return;
     }
     this.round = 1;
-    this.queue = this.connectedPlayers.map((p) => p.id);
+    this.queue = this.drawOrder();
     this.drewThisRound.clear();
-    this.system('gameStarted');
+    if (this.bot) this.system('practiceStarted', { name: this.findPlayer(this.bot.playerId)?.name ?? BOT.name });
+    else this.system('gameStarted');
     this.nextTurn();
   }
 
   restart(playerId: string): void {
     if (playerId !== this.hostId || this.phase !== 'gameEnd') return;
     this.backToLobby();
+    // Deneme odasında ayarlanacak bir şey ya da beklenecek kimse yok: doğrudan yeni oyun.
+    if (this.bot) this.start(playerId);
   }
 
   chooseWord(playerId: string, index: number): void {
@@ -450,6 +466,7 @@ export class Room {
 
   private backToLobby(): void {
     this.stopTicker();
+    this.bot?.stop();
     this.clearDrawerGrace();
     this.telephone?.dispose();
     this.telephone = null;
@@ -491,7 +508,10 @@ export class Room {
     this.drawerKey = drawer.blockKey;
     this.drewThisRound.add(drawer.sessionId);
     this.word = null;
-    this.choices = pickWords(wordPool(this.settings), this.usedWords, 3);
+    // Bot sadece hazır resmi olan kelimeleri çizebilir.
+    this.choices = this.isBot(drawer.id)
+      ? pickWords(botWords(this.settings.language), this.usedWords, 1)
+      : pickWords(wordPool(this.settings), this.usedWords, 3);
     this.canvas.reset();
     this.turnGains = {};
     this.turnResult = null;
@@ -502,6 +522,13 @@ export class Room {
     this.io.to(this.code).emit('draw:history', []);
     this.broadcastState();
     this.emitTo(drawer, 'word:choices', this.choices);
+    if (this.isBot(drawer.id)) this.bot?.choose();
+  }
+
+  /** Turun çizim sırası. Deneme odasında önce bot çizer: yeni gelen oyuncu oyunu görerek öğrensin. */
+  private drawOrder(): string[] {
+    const ids = this.connectedPlayers.map((p) => p.id);
+    return [...ids.filter((id) => this.isBot(id)), ...ids.filter((id) => !this.isBot(id))];
   }
 
   /** Sıradaki çizeni bulur; tur biterse yeni tura geçer. Oyun bittiyse 'gameOver'. */
@@ -510,7 +537,7 @@ export class Room {
       if (this.queue.length === 0) {
         this.round++;
         if (this.round > this.settings.rounds) return 'gameOver';
-        this.queue = this.connectedPlayers.map((p) => p.id);
+        this.queue = this.drawOrder();
         this.drewThisRound.clear();
         if (this.queue.length === 0) return null;
       }
@@ -531,10 +558,14 @@ export class Room {
       this.emitTo(drawer, 'word:secret', word);
       this.system('drawing', { name: drawer.name });
     }
+    const { language } = this.settings;
+    if (this.isBot(this.drawerId)) this.bot?.draw(botDrawOps(word, language));
+    else this.bot?.guess([...decoysFor(word, language, BOT.wrongGuesses), word]);
   }
 
   private endTurn(reason: TurnResult['reason']): void {
     if (!isActiveTurn(this.phase)) return;
+    this.bot?.stop();
     this.clearDrawerGrace();
     const word = this.word ?? '';
     this.phase = 'turnEnd';
@@ -1026,6 +1057,64 @@ export class Room {
       score: { ...this.teamScore },
       race: this.teamRace && this.phase === 'teams' ? this.teamRace.publicState() : null,
     };
+  }
+
+  // ---------- Deneme odası (bot) ----------
+
+  /** Tek oyuncunun botla oynadığı deneme odası mı? */
+  get practice(): boolean {
+    return this.bot !== null;
+  }
+
+  /** Odadaki tek oyuncunun yanına botu ekler ve oyunu hemen başlatır. Oda dolu sayılır: dışarıdan kimse giremez. */
+  startPractice(): void {
+    if (this.bot || this.players.length !== 1 || !this.hostId) return;
+    // Bot da sıradan bir oyuncudur: bildirme, engelleme ve çıkarma onda da denenebilir. Oturum anahtarı her odada
+    // yenidir; engellenen bot sonraki denemede yine görünür.
+    const sessionId = randomToken();
+    const bot: Player = {
+      id: randomId(),
+      sessionId,
+      blockKey: blockKeyFor(sessionId),
+      socketId: BOT_SOCKET,
+      name: uniqueName(
+        BOT.name,
+        this.players.map((p) => p.name),
+        LIMITS.nameLength,
+      ),
+      avatar: { ...BOT.avatar },
+      score: 0,
+      guessed: false,
+      lastReactAt: 0,
+      leaveTimer: null,
+      recent: [],
+      chatFrom: 0,
+    };
+    this.players.push(bot);
+    this.teamOf.set(bot.id, this.smallerTeam());
+    this.settings = { ...this.settings, mode: 'classic', rounds: BOT.rounds, maxPlayers: this.players.length };
+    this.bot = new PracticeBot(bot.id, {
+      chooseWord: () => this.chooseWord(bot.id, 0),
+      draw: (op) => this.botDraw(bot.id, op),
+      say: (text) => this.chat(bot.id, text),
+      hasDrawing: () => this.canvas.items.length > 0,
+    });
+    this.start(this.hostId);
+  }
+
+  private isBot(playerId: string | null): boolean {
+    return this.bot !== null && this.bot.playerId === playerId;
+  }
+
+  private botDraw(botId: string, op: DrawOp): void {
+    if (this.canDraw(botId) && this.canvas.apply(op)) this.io.to(this.code).emit('draw:op', op);
+  }
+
+  /** Bot odadan çıkarıldı: oda, arkadaşların da girebileceği sıradan bir odaya döner. */
+  private removeBot(): void {
+    this.bot?.stop();
+    this.bot = null;
+    this.settings = { ...this.settings, maxPlayers: DEFAULT_SETTINGS.maxPlayers };
   }
 
   // ---------- Yayın ----------
