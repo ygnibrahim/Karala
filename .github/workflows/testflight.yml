@@ -1,0 +1,153 @@
+# TestFlight: iOS uygulamasını GitHub'ın Mac sunucusunda derler, imzalar ve App Store Connect'e yükler.
+# Sadece elle çalışır: Actions → TestFlight → Run workflow (main dalında). Mağazaya yayınlamaz; yüklenen derleme
+# TestFlight'ta görünür, incelemeye göndermek App Store Connect'te elle yapılır.
+#
+# İmzalama nasıl çalışıyor (Mac ve kayıtlı cihaz gerekmez):
+#   1. Arşiv imzasız derlenir. Xcode'un otomatik imzası burada geliştirme profili ister, o da hesapta en az bir
+#      kayıtlı cihaz olmadan oluşturulamaz.
+#   2. İmzasız arşivde yetkiler (App.entitlements) bulunmaz ve mağaza imzasına da geçmez: davet linki uygulamayı
+#      açmaz. Bu yüzden arşive yerel (ad-hoc) bir imzayla yetkiler eklenir.
+#   3. Dışa aktarırken Xcode, App Store Connect API anahtarıyla (Admin) mağaza profilini oluşturur ve Apple'ın bulutta
+#      tuttuğu dağıtım sertifikasıyla imzalar. Sertifika bu sunucuya hiç inmez.
+#   4. İmzalı paket denetlenir; yetki, kimlik ya da sürüm yanlışsa yükleme yapılmaz.
+#
+# Gereken repository secret'ları: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_PRIVATE_KEY (.p8 dosyasının içeriği).
+# Depo herkese açık, loglar da öyle: imza ayrıntıları (sertifikadaki ad) ve anahtar loga yazdırılmaz.
+name: TestFlight
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  testflight:
+    name: İmzalı iOS paketi → TestFlight
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    env:
+      # Apple aynı sürümde aynı derleme numarasını ikinci kez kabul etmez; "Re-run" da yeni numara alır (ör. 7.1 → 7.2).
+      BUILD_NUMBER: ${{ github.run_number }}.${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Apple bilgileri girilmiş mi
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          ok=1
+          for name in APPLE_TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_PRIVATE_KEY; do
+            if [ -z "${!name}" ]; then echo "::error::$name secret'ı boş ya da tanımlı değil."; ok=0; fi
+          done
+          if [ "$ok" = 1 ] && ! printf '%s\n' "$ASC_PRIVATE_KEY" | openssl pkey -noout 2>/dev/null; then
+            echo "::error::ASC_PRIVATE_KEY okunamadı: .p8 dosyasının tamamı (BEGIN/END satırlarıyla) girilmeli."
+            ok=0
+          fi
+          [ "$ok" = 1 ]
+
+      - run: npm ci --ignore-scripts
+      - name: Xcode 27 seç (Capacitor 9 gerektirir)
+        run: |
+          XCODE=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$XCODE" ]; then sudo xcode-select -s "$XCODE"; fi
+          xcodebuild -version
+      - name: Web paketi + iOS projesine kopyala
+        working-directory: client
+        run: npx vite build --mode android && npx cap sync ios
+
+      - name: Arşivle (imzasız)
+        working-directory: client/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            CURRENT_PROJECT_VERSION="$BUILD_NUMBER" CODE_SIGNING_ALLOWED=NO archive
+
+      - name: Yetkileri arşive ekle
+        run: |
+          APP="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+          # Önce içteki kütüphaneler, sonra uygulama: dıştaki imza içtekileri de kapsar.
+          if [ -d "$APP/Frameworks" ]; then
+            find "$APP/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) -print0 |
+              xargs -0 -n 1 codesign --force --sign -
+          fi
+          codesign --force --sign - --entitlements client/ios/App/App/App.entitlements --generate-entitlement-der "$APP"
+
+      - name: Mağaza imzasıyla paketle
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          (umask 077 && printf '%s\n' "$ASC_PRIVATE_KEY" > "$RUNNER_TEMP/asc.p8")
+          OPTIONS="$RUNNER_TEMP/ExportOptions.plist"
+          plutil -create xml1 "$OPTIONS"
+          plutil -insert method -string app-store-connect "$OPTIONS"
+          plutil -insert destination -string export "$OPTIONS"
+          plutil -insert signingStyle -string automatic "$OPTIONS"
+          plutil -insert teamID -string "$APPLE_TEAM_ID" "$OPTIONS"
+          plutil -insert uploadSymbols -bool true "$OPTIONS"
+          # Numarayı biz veriyoruz (BUILD_NUMBER); Xcode kendiliğinden değiştirmesin.
+          plutil -insert manageAppVersionAndBuildNumber -bool false "$OPTIONS"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$OPTIONS" -exportPath "$RUNNER_TEMP/paket" -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/asc.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+
+      - name: İmzalı paketi denetle
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          unzip -q "$RUNNER_TEMP"/paket/*.ipa -d "$RUNNER_TEMP/icerik"
+          APP="$RUNNER_TEMP/icerik/Payload/App.app"
+          ENT="$RUNNER_TEMP/yetkiler.plist"
+          codesign --verify --deep --strict "$APP"
+          codesign -d --entitlements - --xml "$APP" > "$ENT" 2>/dev/null
+          read_plist() { /usr/libexec/PlistBuddy -c "Print :$2" "$1" 2>/dev/null || true; }
+          ok=1
+          expect() {
+            if [ "$2" = "$3" ]; then echo "✅ $1"; else echo "::error::$1: beklenen değer yok"; ok=0; fi
+          }
+          expect "Uygulama kimliği" "$(read_plist "$ENT" application-identifier)" "$APPLE_TEAM_ID.com.cizbil.app"
+          expect "Davet linki yetkisi" "$(read_plist "$ENT" com.apple.developer.associated-domains:0)" "applinks:cizbil.com"
+          expect "Derleme numarası" "$(read_plist "$APP/Info.plist" CFBundleVersion)" "$BUILD_NUMBER"
+          if [ "$(read_plist "$ENT" get-task-allow)" = "true" ]; then
+            echo "::error::Paket geliştirme imzası taşıyor, mağaza imzası değil."
+            ok=0
+          fi
+          echo "SURUM=$(read_plist "$APP/Info.plist" CFBundleShortVersionString)" >> "$GITHUB_ENV"
+          [ "$ok" = 1 ]
+
+      - name: App Store Connect'e yükle
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          plutil -replace destination -string upload "$RUNNER_TEMP/ExportOptions.plist"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/yukleme" \
+            -allowProvisioningUpdates -authenticationKeyPath "$RUNNER_TEMP/asc.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+          {
+            echo "### Yüklendi: $SURUM ($BUILD_NUMBER)"
+            echo "Apple derlemeyi işliyor (genelde 5-30 dk). Sonra App Store Connect → Çizbil → **TestFlight**'ta görünür."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Anahtarı sil
+        if: always()
+        run: rm -f "$RUNNER_TEMP/asc.p8"

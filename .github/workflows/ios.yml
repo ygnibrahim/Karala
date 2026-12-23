@@ -1,5 +1,5 @@
 # iOS derleme kontrolü: Mac olmadan iOS uygulamasının derlenip derlenmediğini GitHub'ın Mac sunucusunda dener.
-# İmzasız, simülatör için derler (Apple hesabı gerekmez). Yayın hattından (pipeline.yml) bağımsızdır,
+# İmzasız, simülatör için derler; imzalı paket ve TestFlight yüklemesi ayrı: testflight.yml. Yayın hattından (pipeline.yml) bağımsızdır,
 # canlıya çıkışı engellemez. Depo herkese açık olduğu için Mac sunucusu ücretsizdir.
 name: iOS derleme
 

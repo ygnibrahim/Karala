@@ -12,3 +12,8 @@ client/android/local.properties
 *.jks
 *.keystore
 keystore.properties
+
+# Apple anahtarları ve imza dosyaları (GitHub secret'larında durur)
+*.p8
+*.p12
+*.mobileprovision
