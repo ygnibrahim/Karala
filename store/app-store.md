@@ -1,8 +1,11 @@
 # App Store metinleri ve inceleme notu
 
 App Store Connect → **Uygulamalar → Çizbil**. Ana dil **Türkçe**; **English (U.S.)** ikinci dil olarak eklenir. Parantez
-içindeki sayılar Apple'ın karakter sınırıdır; `client/src/lib/storeListing.test.ts` bunları denetler. Apple hesabı, ödeme,
-telefon numarası ve formların onayı 👤 kullanıcıdadır.
+içindeki sayılar Apple'ın karakter sınırıdır; `client/src/lib/storeListing.test.ts` bunları denetler. Ödeme, telefon
+numarası ve formların onayı 👤 kullanıcıdadır.
+
+Hazır olanlar: Apple Developer üyeliği, `com.cizbil.app` kimliği (Associated Domains açık), App Store Connect kaydı (sürüm
+1.0) ve App Store Connect API anahtarı (GitHub secret'larında). İlk derleme yüklemesi: en alttaki TestFlight bölümü.
 
 ---
 
@@ -166,3 +169,19 @@ olmak için "kullanıcıya bağlı: Evet" seç.
 
 Diğer her şey (gerçek ad, e-posta, telefon, konum, kişiler, fotoğraflar, satın alma, reklam verisi): **Toplanmıyor**.
 Reklam ya da ölçüm aracı eklenirse bu bölüm ve gizlilik sayfaları önce güncellenir.
+
+---
+
+## TestFlight: iPhone'da deneme
+
+Derleme, imza ve yükleme GitHub'ın Mac sunucusunda yapılır ([testflight.yml](../.github/workflows/testflight.yml)); Mac ya da
+kayıtlı cihaz gerekmez. Uygulama canlı sunucuya bağlanır: istemci yeni bir sunucu özelliği kullanıyorsa önce o canlıya çıkmalı.
+
+1. 👤 GitHub → **Actions → TestFlight → Run workflow** (dal: `main`).
+2. Yeşil bitince Apple derlemeyi işler (genelde 5-30 dk). App Store Connect → **Çizbil → TestFlight**'ta görünür.
+3. 👤 İlk seferde: **TestFlight → Internal Testing → +** ile bir grup aç, kendi Apple hesabını ekle.
+4. 👤 iPhone'a **TestFlight** uygulamasını kur, davet e-postasındaki linki aç, Çizbil'i yükle.
+5. Dene: oda kurma, çizim, davet linkinin uygulamayı açması, resmi kaydetme/paylaşma, titreşim, bot ile deneme.
+
+Derleme numarası kendiliğinden artar. Mağazada yeni sürüm açarken (ör. 1.0 → 1.1) `client/ios/App/App.xcodeproj` içindeki
+`MARKETING_VERSION` App Store Connect'teki sürümle aynı yapılır.
