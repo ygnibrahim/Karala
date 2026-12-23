@@ -17,6 +17,8 @@
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		7A42EE31AB5C4CB2988CB9B1 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5035BAE1BCC54C419A2E16E8 /* App.swift */; };
 		BC6C23C4821E436395240E00 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 14B03BFCE8434262BF20143C /* CapacitorView.swift */; };
+		C1B2A3040506070809000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C1B2A3040506070809000002 /* PrivacyInfo.xcprivacy */; };
+		C1B2A3040506070809000003 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = C1B2A3040506070809000004 /* InfoPlist.strings */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -32,6 +34,8 @@
 		5035BAE1BCC54C419A2E16E8 /* App.swift */ = {isa = PBXFileReference; name = "App.swift"; path = "App.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
 		14B03BFCE8434262BF20143C /* CapacitorView.swift */ = {isa = PBXFileReference; name = "CapacitorView.swift"; path = "CapacitorView.swift"; sourceTree = "<group>"; fileEncoding = 4; lastKnownFileType = sourcecode.swift; explicitFileType = undefined; includeInIndex = 0; };
 		A17C5E2D3F4B4C6E8D90AB12 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		C1B2A3040506070809000002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		C1B2A3040506070809000005 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -72,6 +76,8 @@
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
 				504EC3131FED79650016851F /* Info.plist */,
 				A17C5E2D3F4B4C6E8D90AB12 /* App.entitlements */,
+				C1B2A3040506070809000002 /* PrivacyInfo.xcprivacy */,
+				C1B2A3040506070809000004 /* InfoPlist.strings */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
 				5035BAE1BCC54C419A2E16E8 /* App.swift */,
@@ -150,6 +156,8 @@
 				504EC30F1FED79650016851F /* Assets.xcassets in Resources */,
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
+				C1B2A3040506070809000001 /* PrivacyInfo.xcprivacy in Resources */,
+				C1B2A3040506070809000003 /* InfoPlist.strings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -176,6 +184,14 @@
 				504EC3111FED79650016851F /* Base */,
 			);
 			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+		C1B2A3040506070809000004 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				C1B2A3040506070809000005 /* en */,
+			);
+			name = InfoPlist.strings;
 			sourceTree = "<group>";
 		};
 /* End PBXVariantGroup section */

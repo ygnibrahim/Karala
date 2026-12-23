@@ -1,6 +1,7 @@
 import type { ChatMessage, RoomState } from '@shared';
 import { celebrate, confetti } from './confetti';
-import { play, vibrate } from './sound';
+import { haptic } from './haptics';
+import { play } from './sound';
 
 const revealedCount = (hint: string[] | null) => hint?.filter((c) => c !== '_' && c !== ' ').length ?? 0;
 
@@ -17,7 +18,7 @@ export function stateFx(p: RoomState | null, room: RoomState, meId: string) {
   if (iJustGuessed) {
     play('correct');
     confetti({ x: 0.5, y: 0.35, count: 90, spread: 120, power: 13 });
-    vibrate(90);
+    haptic('correct');
   }
 
   if (room.phase !== p.phase) {
@@ -25,7 +26,7 @@ export function stateFx(p: RoomState | null, room: RoomState, meId: string) {
       case 'choosing':
         if (room.drawerId === meId) {
           play('yourTurn');
-          vibrate([60, 40, 60]);
+          haptic('turn');
         } else play('turnStart');
         break;
       case 'drawing':
@@ -46,7 +47,7 @@ export function stateFx(p: RoomState | null, room: RoomState, meId: string) {
       case 'gameEnd':
         play('victory');
         celebrate();
-        vibrate([100, 50, 100, 50, 220]);
+        haptic('win');
         break;
     }
     return;
@@ -63,7 +64,7 @@ export function stateFx(p: RoomState | null, room: RoomState, meId: string) {
     }
     if (now.stage === 'draw' && now.turnPlayerId === meId && before.turnPlayerId !== meId) {
       play('yourTurn');
-      vibrate([60, 40, 60]);
+      haptic('turn');
     }
     return;
   }
@@ -77,7 +78,7 @@ export function stateFx(p: RoomState | null, room: RoomState, meId: string) {
       if (now.stage === 'intro') {
         if (myTeam && now.drawers[myTeam] === meId) {
           play('yourTurn');
-          vibrate([60, 40, 60]);
+          haptic('turn');
         } else play('turnStart');
       } else if (now.stage === 'draw') play('drawStart');
       else if (now.stage === 'result') {
@@ -85,7 +86,7 @@ export function stateFx(p: RoomState | null, room: RoomState, meId: string) {
         if (won) {
           play('correct');
           confetti({ x: 0.5, y: 0.35, count: 90, spread: 120, power: 13 });
-          vibrate(90);
+          haptic('correct');
         } else play(now.result?.winner ? 'otherCorrect' : 'timeUp');
       }
     } else if (now.stage === 'draw' && revealedCount(room.hint) > revealedCount(p.hint)) play('hint');
@@ -95,7 +96,7 @@ export function stateFx(p: RoomState | null, room: RoomState, meId: string) {
   // Kırık Telefon: yeni adım başladı.
   if (room.phase === 'telephone' && room.telephone && p.telephone && room.telephone.step !== p.telephone.step) {
     play('turnStart');
-    vibrate(40);
+    haptic('step');
     return;
   }
 
@@ -117,7 +118,7 @@ export function stateFx(p: RoomState | null, room: RoomState, meId: string) {
 export function messageFx(m: ChatMessage) {
   if (m.kind === 'close') {
     play('close');
-    vibrate(30);
+    haptic('close');
   } else if (m.kind === 'chat' || m.kind === 'insider') {
     play('message');
   }

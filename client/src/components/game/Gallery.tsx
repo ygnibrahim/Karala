@@ -1,9 +1,10 @@
 // Oyun sonu galerisi: bu oyunda çizilen resimler. Dokununca büyür; telefona kaydedilir ya da paylaşılır.
 import type { GalleryItem } from '@shared';
 import { useEffect, useMemo, useState } from 'react';
-import { shareImage, shareOrDownload, thumbnail } from '../../canvas/exportImage';
+import { shareImage, thumbnail } from '../../canvas/exportImage';
 import { useT } from '../../i18n';
 import { useBlocked, visibleItems } from '../../lib/blocked';
+import { shareOrDownload } from '../../lib/share';
 import { socket } from '../../lib/socket';
 import DrawingView from '../common/DrawingView';
 import Sheet from '../common/Sheet';

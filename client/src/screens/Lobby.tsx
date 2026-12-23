@@ -9,6 +9,7 @@ import TeamPicker, { teamsReady } from '../components/lobby/TeamPicker';
 import { useT } from '../i18n';
 import { loadCustomWords } from '../lib/customWords';
 import { inviteLink } from '../lib/session';
+import { shareLink } from '../lib/share';
 import { socket } from '../lib/socket';
 import type { GameData } from '../types';
 
@@ -30,12 +31,8 @@ export default function Lobby({ data }: { data: GameData }) {
   }, [isHost, room.settings.customWordCount]);
 
   const shareInvite = async () => {
-    const link = inviteLink(room.code);
     try {
-      if (navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
-        await navigator.share({ title: 'Çizbil', text: t('lobby.shareText'), url: link });
-      } else {
-        await navigator.clipboard.writeText(link);
+      if ((await shareLink(t('lobby.shareText'), inviteLink(room.code))) === 'copied') {
         setCopied(true);
         setTimeout(() => setCopied(false), 1800);
       }

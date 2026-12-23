@@ -39,23 +39,3 @@ export function shareImage(drawing: DrawItem[], caption: string): Promise<Blob |
   ctx.fillText('Çizbil ✏️', CANVAS_W - 20, CANVAS_H + BAR / 2);
   return new Promise((resolve) => out.toBlob(resolve, 'image/png'));
 }
-
-/** Telefonda paylaşım menüsünü açar (WhatsApp vb.); desteklenmiyorsa dosyayı indirir. */
-export async function shareOrDownload(blob: Blob, fileName: string): Promise<void> {
-  const file = new File([blob], fileName, { type: 'image/png' });
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: 'Çizbil' });
-      return;
-    } catch (e) {
-      // Kullanıcı vazgeçtiyse indirme de yapma.
-      if (e instanceof DOMException && e.name === 'AbortError') return;
-    }
-  }
-  const url = URL.createObjectURL(blob);
-  const a = Object.assign(document.createElement('a'), { href: url, download: fileName });
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
