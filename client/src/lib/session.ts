@@ -128,18 +128,19 @@ export function inviteLink(code: string): string {
 }
 
 /**
- * Yasal sayfaların (gizlilik, kullanım koşulları) adresi. Paketli uygulamada (Capacitor) sayfa telefonun içinden açılır ve yeni pencere
+ * Bilgi sayfalarının (gizlilik, kullanım koşulları, destek) adresi. Paketli uygulamada (Capacitor) sayfa telefonun içinden açılır ve yeni pencere
  * açan bağlantılar (target="_blank") sistem tarayıcısına verilir: iOS uygulama içi adresi açamaz, bağlantı
  * hiçbir şey yapmaz. Bu yüzden uygulamada canlı sitedeki sayfa verilir, Safari/Chrome'da açılır.
  */
-function legalUrl(page: string): string {
+function pageUrl(page: string): string {
   if (!Capacitor.isNativePlatform()) return page;
   const base = (import.meta.env.VITE_PUBLIC_URL as string | undefined) || (import.meta.env.VITE_SERVER_URL as string | undefined);
   return base ? `${base.replace(/\/$/, '')}${page}` : page;
 }
 
-export const privacyUrl = (lang: string): string => legalUrl(lang === 'tr' ? '/gizlilik.html' : '/privacy.html');
-export const termsUrl = (lang: string): string => legalUrl(lang === 'tr' ? '/kosullar.html' : '/terms.html');
+export const privacyUrl = (lang: string): string => pageUrl(lang === 'tr' ? '/gizlilik.html' : '/privacy.html');
+export const termsUrl = (lang: string): string => pageUrl(lang === 'tr' ? '/kosullar.html' : '/terms.html');
+export const supportUrl = (lang: string): string => pageUrl(lang === 'tr' ? '/destek.html' : '/support.html');
 
 /** "Bu cihazdaki bilgilerimi sil": oyunun bu cihazda tuttuğu her şeyi (profil, tercihler, oturum) siler. */
 export function clearLocalData(): void {

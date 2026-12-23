@@ -7,7 +7,7 @@ import LangSwitch from '../components/common/LangSwitch';
 import SoundToggle from '../components/common/SoundToggle';
 import { play } from '../effects/sound';
 import { useLang, useT } from '../i18n';
-import { clearLocalData, type Profile, privacyUrl, termsUrl } from '../lib/session';
+import { clearLocalData, type Profile, privacyUrl, supportUrl, termsUrl } from '../lib/session';
 
 /** Ana ekranda gösterilebilecek hatalar: sunucunun kodları + istemcinin kendi durumları. */
 export type HomeError = ErrorCode | 'unreachable' | 'kickedByHost';
@@ -160,6 +160,10 @@ export default function Home({ profile, onProfile, initialCode, busy, error, onC
           <span aria-hidden="true">·</span>
           <a href={termsUrl(lang)} target="_blank" rel="noopener">
             {t('home.terms')}
+          </a>
+          <span aria-hidden="true">·</span>
+          <a href={supportUrl(lang)} target="_blank" rel="noopener">
+            {t('home.support')}
           </a>
           <span aria-hidden="true">·</span>
           <button
