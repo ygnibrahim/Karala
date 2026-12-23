@@ -29,6 +29,9 @@
     <false/>
     <key>LSRequiresIPhoneOS</key>
     <true/>
+    <!-- Paylaşım menüsündeki "Resmi Kaydet" için; bu açıklama yoksa iOS uygulamayı kapatır. İngilizcesi en.lproj'da. -->
+    <key>NSPhotoLibraryAddUsageDescription</key>
+    <string>Oyundaki bir çizimi kaydetmek istediğinde fotoğraflarına eklenir.</string>
     <key>UIApplicationSceneManifest</key>
     <dict>
       <key>UIApplicationSupportsMultipleScenes</key>

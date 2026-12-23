@@ -160,15 +160,6 @@ export function play(name: SoundName) {
   }
 }
 
-export function vibrate(pattern: number | number[]) {
-  if (muted) return;
-  try {
-    navigator.vibrate?.(pattern);
-  } catch {
-    /* yok say */
-  }
-}
-
 export function isMuted() {
   return muted;
 }
