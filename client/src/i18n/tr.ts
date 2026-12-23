@@ -47,6 +47,7 @@ export const tr = {
   'home.iosHelp': "Safari'de alttaki Paylaş ⬆️ butonuna dokun, sonra Ana Ekrana Ekle'yi seç.",
   'home.privacy': 'Gizlilik ve KVKK',
   'home.terms': 'Kullanım koşulları',
+  'home.support': 'Destek',
   'home.privacyNote': 'Hesap gerekmez, hemen oyna.',
   'home.deleteData': 'Bu cihazdaki bilgilerimi sil',
   'home.deleteConfirm': 'Takma adın, avatarın ve tercihlerin bu cihazdan silinsin mi?',
