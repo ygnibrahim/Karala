@@ -68,7 +68,13 @@
 }
 .rest li span {
   display: inline-flex;
-  width: calc(100% - 50px);
+  width: calc(100% - 90px);
+}
+.rest b {
+  display: inline-block;
+  width: 90px;
+  text-align: right;
+  white-space: nowrap;
 }
 .end-actions {
   width: 100%;

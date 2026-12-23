@@ -1,5 +1,7 @@
-// Play Store ekran görüntüleri: headless Chrome'da gerçek bir oyun (tarayıcı + 3 bot).
-// Önce yerelde "npm run dev" çalışıyor olmalı (istemci 5173, sunucu 3001). Kullanım: node store/tools/screens.mjs
+// Mağaza ekran görüntüleri: headless Chrome'da gerçek bir oyun (tarayıcı + 3 bot).
+// Önce yerelde "npm run dev" çalışıyor olmalı (istemci 5173, sunucu 3001).
+// Kullanım: node store/tools/screens.mjs          → Play Store (1080×1920)
+//           node store/tools/screens.mjs iphone   → App Store, 6.9" iPhone (1320×2868)
 // Tarayıcı ilk turda "ev" kelimesini alamazsa 3 koduyla çıkar; tekrar çalıştır.
 
 import { randomBytes } from 'node:crypto';
@@ -10,12 +12,21 @@ import { launch, sleep } from './cdp.mjs';
 const require = createRequire(new URL('../../package.json', import.meta.url));
 const { io } = require('socket.io-client');
 
-const OUT = fileURLToPath(new URL('../assets/screenshots', import.meta.url));
+const iphone = process.argv[2] === 'iphone';
+const OUT = fileURLToPath(new URL(iphone ? '../assets/screenshots-iphone' : '../assets/screenshots', import.meta.url));
 const APP = 'http://localhost:5173/';
-const p = await launch({ width: 432, height: 768, scale: 2.5 });
+const p = await launch(iphone ? { width: 440, height: 956, scale: 3 } : { width: 432, height: 768, scale: 2.5 });
 await p.goto(APP);
 await p.eval(`localStorage.setItem('karala:lang','tr'); true`);
 await p.goto(APP);
+
+// İlk açılıştaki kurallar ekranı; "uygulamayı yükle" düğmesi mağaza uygulamasında yoktur.
+const agree = `[...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Kabul ediyorum')`;
+await p.waitFor(agree);
+await p.click(agree);
+await p.eval(
+  `document.head.append(Object.assign(document.createElement('style'), { textContent: '.install{display:none!important}' })), true`,
+);
 
 // 1) Ana ekran
 await p.waitFor(`document.querySelector('.home-card input.input')`);
@@ -175,6 +186,17 @@ const drawings = {
   },
 };
 
+// Sunucu boya kovasını sınırlar (art arda 3, sonra saniyede 1): çizim eksik kalmasın diye araya bekleme konur.
+async function draw(bot, word) {
+  const ops = [];
+  drawings[word]?.((op) => ops.push(op));
+  let fills = 0;
+  for (const op of ops) {
+    if (op.t === 'fill' && ++fills > 3) await sleep(1100);
+    bot.s.emit('draw:op', op);
+  }
+}
+
 const shotsTaken = { draw: false, guess: false };
 for (;;) {
   while (!st() || (st().phase !== 'choosing' && st().phase !== 'gameEnd')) await sleep(100);
@@ -187,6 +209,7 @@ for (;;) {
     const evIdx = offered.findIndex((w) => w.toLocaleLowerCase('tr').replace(/[^a-zçğıöşü]/g, '') === 'ev');
     if (!shotsTaken.draw && evIdx < 0) {
       console.log('ev yok, teklif:', offered.join(','));
+      p.close();
       process.exit(3);
     }
     await p.click(`document.querySelectorAll('.choices .btn')[${Math.max(0, evIdx)}]`);
@@ -258,7 +281,7 @@ for (;;) {
   drawerBot.s.emit('word:choose', pick);
   drawerBot.choices = null;
   while (!drawerBot.secret) await sleep(50);
-  drawings[drawerBot.secret]?.((op) => drawerBot.s.emit('draw:op', op));
+  await draw(drawerBot, drawerBot.secret);
   const others = bots.filter((b) => b !== drawerBot);
   if (!shotsTaken.guess) {
     await sleep(600);
