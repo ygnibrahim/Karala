@@ -1,0 +1,43 @@
+# Düzenli canlı kontrol: günde 4 kez canlı sitede 4 modu ve bağlantı kopmalarını uçtan uca dener
+# (scripts/live-check.mjs). Bozuksa iş kırmızı olur ve GitHub bildirim gönderir.
+# Yayın hattından (pipeline.yml) bağımsızdır; hiçbir şey yayınlamaz, gizli değer kullanmaz.
+# Test oyuncuları kendi odalarını kurar ve kullanım istatistiğine sayılmaz (noStats).
+name: Canlı kontrol
+
+on:
+  schedule:
+    # Türkiye saatiyle 03:17, 09:17, 15:17, 21:17 (saat başları GitHub'da yoğun olduğu için 17 geçe).
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: canli-kontrol
+  cancel-in-progress: false
+
+jobs:
+  canli-kontrol:
+    name: Canlı sitede uçtan uca test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+      - run: npm ci --ignore-scripts
+      - name: Canlı siteyi dene (hata olursa 2 dk sonra bir kez daha)
+        run: |
+          # Tam o sırada yeni sürüm çıkıyorsa açık odalar kapanır; tek hata yanlış alarm olabilir.
+          if node scripts/live-check.mjs https://cizbil.com; then exit 0; fi
+          echo "::warning::İlk deneme başarısız, 2 dakika sonra yeniden denenecek."
+          sleep 120
+          node scripts/live-check.mjs https://cizbil.com

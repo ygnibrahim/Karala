@@ -70,13 +70,15 @@ npm run android:build
 | `npm run build`                   | İstemciyi `client/dist`'e derler                                    |
 | `npm start`                       | Sunucuyu başlatır; `client/dist` varsa oyunu da aynı adresten sunar |
 | `node scripts/dev-bots.mjs KOD 4` | Odaya kendi kendine oynayan botlar ekler (arayüz denemesi)          |
-| `node scripts/live-check.mjs`     | Canlı sitede 3 modu ve kopma senaryolarını uçtan uca dener          |
+| `node scripts/live-check.mjs`     | Canlı sitede 4 modu ve kopma senaryolarını uçtan uca dener          |
 
 ## Yayına alma
 
 `main` dalına push → CI/CD hattı ([pipeline.yml](.github/workflows/pipeline.yml)): kalite + 5 güvenlik kontrolü
 ([SECURITY.md](SECURITY.md)) → hepsi geçerse **production onayı** → Render'a tam o commit yayınlanır → canlı sitede uçtan uca test.
 Kontrollerden biri kırmızıysa ya da onay verilmezse canlı site eski sürümde kalır. Render'ın kendi otomatik yayını kapalıdır. Yayındaki sürüm: https://cizbil.com/health
+
+Aynı uçtan uca test yayından bağımsız olarak günde 4 kez de çalışır ([canli-kontrol.yml](.github/workflows/canli-kontrol.yml)); site bozulursa iş kırmızı olur.
 
 ## Davet linki uygulamayı açsın
 

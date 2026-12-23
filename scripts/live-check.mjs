@@ -1,5 +1,6 @@
-// Canlı sunucuya karşı uçtan uca kontrol: üç mod + bağlantı kopmaları.
-// Kullanım: node scripts/live-check.mjs [adres]   (varsayılan: https://cizbil.com)
+// Canlı sunucuya karşı uçtan uca kontrol: dört mod + bağlantı kopmaları.
+// Kullanım: node scripts/live-check.mjs [adres] [mod]   (varsayılan: https://cizbil.com, bütün modlar)
+// Tek mod: klasik | telefon | sahtekar | takim
 // Gerçek oyunculara dokunmaz: kendi odalarını kurar, sonunda çıkar.
 import { randomBytes } from 'node:crypto';
 import { io } from 'socket.io-client';
@@ -295,14 +296,68 @@ async function impostor() {
   for (const p of players) p.leave();
 }
 
+// ---------- Çizim Yarışı (takım modu) ----------
+async function teams() {
+  console.log('\n🏁 ÇİZİM YARIŞI');
+  const players = await makeRoom('teams', ['Y-Ayşe', 'Y-Can', 'Y-Elif', 'Y-Mert']);
+  const [host] = players;
+  const lobby = await host.waitLatestState((s) => Object.keys(s.teams?.members ?? {}).length === 4, 5_000);
+  const teamOf = (p) => lobby.teams.members[p.id];
+  check('Yarış: oyuncular 2-2 iki takıma dağıldı', players.filter((p) => teamOf(p) === 'red').length === 2);
+
+  host.emit('game:start');
+  const started = await host.waitState((s) => s.teams?.race?.stage === 'draw', 15_000);
+  const side = (team) => ({
+    drawer: players.find((p) => p.id === started.teams.race.drawers[team]),
+    guesser: players.find((p) => teamOf(p) === team && p.id !== started.teams.race.drawers[team]),
+  });
+  const red = side('red');
+  const blue = side('blue');
+  const word = await red.drawer.waitFor('word:secret', () => true, 10_000, 0);
+  await blue.drawer.waitFor('word:secret', () => true, 10_000, 0);
+  check('Yarış: iki çizen aynı kelimeyi aldı', !!word && blue.drawer.last('word:secret') === word, word);
+  check(
+    'Yarış: tahmin edenlere kelime gitmedi',
+    [red, blue].every((s) => s.guesser.last('word:secret') === undefined),
+  );
+
+  red.drawer.emit('draw:op', { t: 'start', color: '#000000', size: 6, x: 100, y: 100 });
+  red.drawer.emit('draw:op', { t: 'move', pts: [150, 150, 200, 120] });
+  await red.guesser.waitFor('draw:op', (op) => op.t === 'move', 10_000, 0);
+  await sleep(500);
+  check('Yarış: çizim takım arkadaşına ulaştı, rakibe gitmedi', blue.guesser.last('draw:op') === undefined);
+
+  // Tahmin eden kısa süre kopar → aynı kimlikle döner, kendi takımının çizimini yeniden alır.
+  const r = await red.guesser.drop(2_000);
+  await sleep(500);
+  check(
+    'Yarış: kopup dönen oyuncu aynı kimlikle, takımının çizimiyle devam etti',
+    r.sameId && red.guesser.last('draw:history')?.length === 1,
+  );
+
+  red.guesser.emit('chat:send', word);
+  const end = await host.waitState((s) => s.teams?.race?.stage === 'result', 10_000);
+  const { result } = end.teams.race;
+  check(
+    'Yarış: ilk bilen takım turu aldı',
+    result.winner === 'red' && result.guesserId === red.guesser.id && result.word === word,
+  );
+  const score = (p) => end.players.find((x) => x.id === p.id).score;
+  check('Yarış: bilene ve çizene puan verildi', score(red.guesser) > 0 && score(red.drawer) > 0 && score(blue.drawer) === 0);
+  for (const p of players) p.leave();
+}
+
 // ---------- Çalıştır ----------
+const MODES = { klasik: classic, telefon: telephone, sahtekar: impostor, takim: teams };
+const only = process.argv[3];
+if (only && !Object.hasOwn(MODES, only)) {
+  console.error(`Bilinmeyen mod: ${only} (seçenekler: ${Object.keys(MODES).join(', ')})`);
+  process.exit(2);
+}
 const health = await fetch(`${URL}/health`).then((r) => r.json());
 console.log(`Sunucu: ${URL} · sürüm ${health.version}`);
-for (const [name, fn] of [
-  ['klasik', classic],
-  ['telefon', telephone],
-  ['sahtekar', impostor],
-]) {
+for (const [name, fn] of Object.entries(MODES)) {
+  if (only && name !== only) continue;
   try {
     await fn();
   } catch (err) {

@@ -13,7 +13,7 @@
 #             → "production" ortamı: GitHub'da onay ister (ayarlandıysa)
 #             → Render deploy hook ile tam bu commit'i yayınla
 #             → /health yeni sürümü gösterene kadar bekle
-#             → canlı sitede 3 modu uçtan uca dene (scripts/live-check.mjs)
+#             → canlı sitede 4 modu uçtan uca dene (scripts/live-check.mjs)
 #
 # Güvenlik kuralları:
 #   - Tüm action'lar commit SHA'sına sabitlenmiştir (etiket değiştirilerek kötü kod sokulamaz).
@@ -212,13 +212,24 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           want="${SHA::7}"
-          for i in $(seq 1 60); do
-            got=$(curl -fsS https://cizbil.com/health | sed -n 's/.*"version":"\([^"]*\)".*/\1/p' || true)
-            if [ "$got" = "$want" ]; then echo "Canlıda: $got"; exit 0; fi
-            echo "Bekleniyor… (şu an: ${got:-yanıt yok})"
-            sleep 15
+          # Geçiş sırasında eski sunucu da bir süre yanıt verebilir ve kapanırken odaları kapatır; canlı test o ana denk
+          # gelmesin diye yeni sürüm art arda 7 kez (~30 sn) görülmeden devam edilmez.
+          seen=0
+          end=$((SECONDS + 900))
+          while [ "$SECONDS" -lt "$end" ]; do
+            got=$(curl -fsS -m 10 https://cizbil.com/health | sed -n 's/.*"version":"\([^"]*\)".*/\1/p' || true)
+            if [ "$got" = "$want" ]; then
+              seen=$((seen + 1))
+              echo "Yeni sürüm yanıt verdi: $got ($seen/7)"
+              if [ "$seen" -ge 7 ]; then exit 0; fi
+              sleep 5
+            else
+              seen=0
+              echo "Bekleniyor… (şu an: ${got:-yanıt yok})"
+              sleep 15
+            fi
           done
-          echo "::error::15 dakika içinde yeni sürüm canlıya çıkmadı."
+          echo "::error::15 dakika içinde yeni sürüm canlıya yerleşmedi."
           exit 1
       - name: Canlı sitede uçtan uca test
         run: node scripts/live-check.mjs https://cizbil.com

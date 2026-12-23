@@ -11,7 +11,9 @@ import { type Key, tr } from '../i18n/tr';
 /** Karşılaştırma için: etiketler, satır sonları ve düğmelerdeki emoji/oklar atılır. */
 const plain = (html: string) =>
   html
-    .replace(/<[^>]+>/g, '')
+    .split('<')
+    .map((part) => part.slice(part.indexOf('>') + 1))
+    .join('')
     .replace(/\s+/g, ' ')
     .trim();
 const label = (text: string) => text.replace(/^[^\p{L}]+/u, '');

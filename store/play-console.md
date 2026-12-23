@@ -137,6 +137,6 @@ Onay gelince **Üretim → Sürüm oluştur** → aynı (ya da daha yeni) `.aab`
 
 - **"Hedef API düzeyi"** uyarısı: `targetSdkVersion = 36`, güncel; sorun yok.
 - **Uygulama sunucuya bağlanamıyor:** paket `client/.env.android` ile `https://cizbil.com`'a
-  bağlanır. Render ücretsiz planda ilk açılış 30–60 sn sürebilir (sunucu uyanıyor).
+  bağlanır. Önce telefonun internetine ve <https://cizbil.com/health> adresinin yanıt verdiğine bak.
 - **İnceleme reddi "işlevsellik eksik":** inceleyen tek cihazda çok oyunculu test edemediyse
   "Uygulama erişimi" notundaki talimatı kontrol et.
