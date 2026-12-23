@@ -146,6 +146,22 @@ export const TEAM_SCORING = {
   drawer: 1,
 } as const;
 
+/** Deneme odası: tek başına gelen oyuncu bir botla kısa bir klasik oyun oynar. */
+export const BOT = {
+  name: 'Çizbot',
+  avatar: { color: '#4dabf7', face: '🤖' },
+  /** İkisi de bu kadar kez çizer. */
+  rounds: 2,
+  /** Kelimesini seçmeden önceki bekleme. */
+  chooseMs: envMs('BOT_CHOOSE_MS', 2_500),
+  /** Çizerken iki kalem hareketi arasındaki süre (bir resim ~8-20 sn sürer). */
+  strokeMs: envMs('BOT_STROKE_MS', 110),
+  /** Oyuncu çizerken iki tahmini arasındaki süre. */
+  guessMs: envMs('BOT_GUESS_MS', 7_000),
+  /** Doğru kelimeden önce söylediği yanlış tahmin sayısı. */
+  wrongGuesses: 2,
+} as const;
+
 /** Oyun sonu galerisi: bellekte ve ağda şişmesin diye sınırlı. */
 export const GALLERY = {
   maxItems: 30,

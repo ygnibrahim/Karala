@@ -38,7 +38,7 @@ export function registerHandlers(io: IO, rooms: RoomManager, stats?: UsageStats)
     const isActive = (): boolean => !!room && !!playerId && room.isActiveSocket(playerId, socket.id);
 
     /** Socket'i bir odaya sokar. Başka bir odadaysa ancak yeni odaya girebildikten sonra eskisinden çıkar. */
-    const enter = (target: Room, payload: unknown): AckResult => {
+    const enter = (target: Room, payload: unknown, practice = target.practice): AckResult => {
       const info = sanitizeJoin(payload);
       if (!info) return { ok: false, error: 'invalid' };
       const result = target.join(socket, info.sessionId, info.name, info.avatar, info.lang, info.recentWords);
@@ -46,7 +46,9 @@ export function registerHandlers(io: IO, rooms: RoomManager, stats?: UsageStats)
       if (room && room !== target && playerId) room.remove(playerId, socket);
       room = target;
       playerId = result.playerId;
-      if (sessionStartedAt === null && counter) sessionStartedAt = counter.sessionStarted();
+      // Botla deneme istatistiğe sayılmaz.
+      if (practice) endSession();
+      else if (sessionStartedAt === null && counter) sessionStartedAt = counter.sessionStarted();
       return { ok: true, code: target.code, playerId: result.playerId };
     };
 
@@ -75,6 +77,17 @@ export function registerHandlers(io: IO, rooms: RoomManager, stats?: UsageStats)
       if (!result.ok) rooms.discard(newRoom);
       else counter?.roomCreated();
       ack(result);
+    });
+
+    socket.on('room:practice', (payload: JoinPayload, ack: (r: AckResult) => void) => {
+      if (typeof ack !== 'function') return;
+      if (!limiter.take('room') || !ipLimiter.take(ip, 'room')) return ack({ ok: false, error: 'tooFast' });
+      const newRoom = rooms.create(false);
+      if (!newRoom) return ack({ ok: false, error: 'busy' });
+      const result = enter(newRoom, payload, true);
+      if (!result.ok) rooms.discard(newRoom);
+      ack(result);
+      if (result.ok) newRoom.startPractice();
     });
 
     socket.on('room:join', (payload: JoinPayload, ack: (r: AckResult) => void) => {

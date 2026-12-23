@@ -200,7 +200,7 @@ export default function App() {
   const inRoom = room !== null;
   useEffect(() => (inRoom ? keepServerAwake() : undefined), [inRoom]);
 
-  const enter = (mode: 'create' | 'join', code?: string) => {
+  const enter = (mode: 'create' | 'practice' | 'join', code?: string) => {
     saveProfile(profile);
     leftRef.current = false;
     joiningRef.current = code ?? null;
@@ -208,15 +208,13 @@ export default function App() {
     setMessages([]);
     const payload: JoinPayload = { ...profile, sessionId, code, lang: getLang(), recentWords: loadRecentWords() };
     // Yanıt hiç gelmezse buton takılı kalmasın.
-    socket
-      .timeout(ACK_TIMEOUT_MS)
-      .emit(mode === 'create' ? 'room:create' : 'room:join', payload, (err: Error | null, res?: AckResult) => {
-        joiningRef.current = null;
-        if (err || !res) {
-          setBusy(false);
-          setError('unreachable');
-        } else handleAck(res);
-      });
+    socket.timeout(ACK_TIMEOUT_MS).emit(`room:${mode}`, payload, (err: Error | null, res?: AckResult) => {
+      joiningRef.current = null;
+      if (err || !res) {
+        setBusy(false);
+        setError('unreachable');
+      } else handleAck(res);
+    });
   };
 
   /** Odadayken gelen davet: sunucu yeni odaya girebilince eskisinden çıkarır; giremezse oyuncu yerinde kalır. */
@@ -263,6 +261,7 @@ export default function App() {
         busy={busy || !connected}
         error={error}
         onCreate={() => enter('create')}
+        onPractice={() => enter('practice')}
         onJoin={(code) => enter('join', code)}
       />
     );
