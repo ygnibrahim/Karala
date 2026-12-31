@@ -15,12 +15,6 @@ async function openMenu(options: ShareOptions): Promise<void> {
   }
 }
 
-/** Link, metnin içinde gider: ayrı verilirse iOS menüyü açarken önizleme için siteye bağlanır, yavaş internette bekletir. */
-export function nativeShareLink(title: string, text: string, url: string): Promise<void> {
-  // title verilmez: iOS'ta belgelenmemiş bir yolla e-posta konusu olarak eklenir, bazı uygulamaları şaşırtabilir.
-  return openMenu({ text: `${text} ${url}`.trim(), dialogTitle: title });
-}
-
 function toBase64(blob: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

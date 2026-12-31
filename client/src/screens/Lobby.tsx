@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import SoundToggle from '../components/common/SoundToggle';
 import Chat from '../components/game/Chat';
-import InviteButtons from '../components/lobby/InviteButtons';
+import CopyInvite from '../components/lobby/CopyInvite';
 import LobbyPlayers from '../components/lobby/LobbyPlayers';
 import QrInvite from '../components/lobby/QrInvite';
 import SettingsPanel from '../components/lobby/SettingsPanel';
@@ -43,7 +43,7 @@ export default function Lobby({ data }: { data: GameData }) {
           <QrInvite code={room.code} />
         </div>
       </header>
-      <InviteButtons code={room.code} />
+      <CopyInvite code={room.code} />
 
       <div className="lobby-grid">
         {teamMode ? <TeamPicker room={room} meId={meId} /> : <LobbyPlayers room={room} meId={meId} />}

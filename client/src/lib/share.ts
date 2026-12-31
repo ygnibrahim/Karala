@@ -1,36 +1,8 @@
-// Davet linkini ve çizimleri paylaşma: telefon uygulamasında sistem menüsü, tarayıcıda desteklenen en iyi yol.
+// Davet linkini kopyalama ve çizimleri paylaşma: telefon uygulamasında sistem menüsü, tarayıcıda desteklenen en iyi yol.
 import { Capacitor } from '@capacitor/core';
-import { nativeShareImage, nativeShareLink } from './nativeShare';
+import { nativeShareImage } from './nativeShare';
 
 const TITLE = 'Çizbil';
-
-/** Linki paylaşır; menü yoksa ya da açılamazsa panoya kopyalar ('copied'). O da olmazsa hata fırlatır. */
-export async function shareLink(text: string, url: string): Promise<'shared' | 'copied'> {
-  if (Capacitor.isNativePlatform()) {
-    try {
-      await nativeShareLink(TITLE, text, url);
-      return 'shared';
-    } catch {
-      /* menü açılamadı: aşağıda panoya kopyalanır */
-    }
-  } else if (navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
-    try {
-      await navigator.share({ title: TITLE, text, url });
-      return 'shared';
-    } catch (e) {
-      if (e instanceof DOMException && e.name === 'AbortError') return 'shared'; // kullanıcı vazgeçti
-    }
-  }
-  await copyLink(url);
-  return 'copied';
-}
-
-/**
- * WhatsApp'ı mesaj hazır yazılmış olarak açan adres (kişiyi kullanıcı WhatsApp'ta seçer). iPhone'da paylaşım menüsünden
- * WhatsApp seçilince pencere yüklenirken takılabiliyor; bu yol o pencereyi hiç kullanmaz.
- */
-export const whatsappUrl = (text: string, url: string): string =>
-  `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`.trim())}`;
 
 /** Linki panoya kopyalar; kopyalanamazsa hata fırlatır (ekranda söylenir). */
 export async function copyLink(url: string): Promise<void> {
