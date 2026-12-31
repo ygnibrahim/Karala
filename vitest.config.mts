@@ -12,6 +12,7 @@ export default defineConfig({
     // Bağlantı kopma testlerinde gerçek süreleri (2 dk, 10 sn) beklememek için.
     env: {
       RECONNECT_GRACE_MS: '1500',
+      EMPTY_LOBBY_MS: '4000',
       DRAWER_GRACE_MS: '800',
       HOST_GRACE_MS: '600',
       CHOOSE_MS: '1500',

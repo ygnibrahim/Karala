@@ -66,6 +66,8 @@ export interface Player {
   /** Son tepki zamanı (ms): tepkiler sınırsız ama aralarında kısa bekleme var. */
   lastReactAt: number;
   leaveTimer: NodeJS.Timeout | null;
+  /** Bağlantısının koptuğu an (ms). */
+  awaySince: number;
   /** Son sohbet mesajları: bildirim gelirse bağlam olarak eklenir. */
   recent: string[];
   /** Odaya ilk girdiği andaki mesaj sayacı: sohbet geçmişinde bundan öncesi ona gösterilmez. */
@@ -198,6 +200,7 @@ export class Room {
         guessed: false,
         lastReactAt: 0,
         leaveTimer: null,
+        awaySince: 0,
         recent: [],
         chatFrom: this.msgId,
       };
@@ -211,6 +214,7 @@ export class Room {
       this.system('joined', { name });
     }
 
+    this.renewLongAway();
     this.rememberSeen(recentWords);
     if (!this.hostId || !this.findPlayer(this.hostId)) this.hostId = player.id;
     else if (player.id === this.awayHostId) this.makeHost(player);
@@ -243,7 +247,8 @@ export class Room {
     const p = this.findPlayer(playerId);
     if (!p) return;
     p.socketId = null;
-    p.leaveTimer = setTimeout(() => this.remove(playerId), TIMING.reconnectGraceMs);
+    p.awaySince = Date.now();
+    this.waitForReturn(p, TIMING.reconnectGraceMs);
 
     if (p.id === this.drawerId && isActiveTurn(this.phase)) {
       // Kısa kopmalarda (tünel, ağ değişimi) turu hemen bitirme: çizenin dönmesini bekle.
@@ -267,6 +272,29 @@ export class Room {
     this.impostor?.onPresenceChange();
     this.teamRace?.onPresenceChange();
     this.broadcastState();
+  }
+
+  /** Süre dolunca oyuncuyu çıkarır; lobide bağlı kimse yoksa oda (davet linki) bir süre daha açık tutulur. */
+  private waitForReturn(p: Player, ms: number): void {
+    if (p.leaveTimer) clearTimeout(p.leaveTimer);
+    p.leaveTimer = setTimeout(() => {
+      const left = p.awaySince + TIMING.emptyLobbyMs - Date.now();
+      const nobodyHere = this.phase === 'lobby' && !this.bot && this.connectedPlayers.length === 0;
+      if (nobodyHere && left > 0) this.waitForReturn(p, Math.min(left, TIMING.reconnectGraceMs));
+      else this.remove(p.id);
+    }, ms);
+  }
+
+  /**
+   * Boş lobiye biri girdi: uzun süredir uzakta olan oyuncu (ör. daveti gönderen) o anda düşmesin, dönmesi beklensin.
+   * Toplam süre yine emptyLobbyMs'i aşmaz.
+   */
+  private renewLongAway(): void {
+    for (const p of this.players) {
+      const away = Date.now() - p.awaySince;
+      if (!p.socketId && away >= TIMING.reconnectGraceMs)
+        this.waitForReturn(p, Math.max(0, Math.min(TIMING.reconnectGraceMs, TIMING.emptyLobbyMs - away)));
+    }
   }
 
   /** Oyuncuyu odadan tamamen çıkarır. */
@@ -1099,6 +1127,7 @@ export class Room {
       guessed: false,
       lastReactAt: 0,
       leaveTimer: null,
+      awaySince: 0,
       recent: [],
       chatFrom: 0,
     };
