@@ -6,9 +6,9 @@ name: iOS derleme
 on:
   push:
     branches: [main]
-    paths: ["client/**", "shared/**", ".github/workflows/ios.yml"]
+    paths: ["client/**", "shared/**", "scripts/check-ios-links.sh", ".github/workflows/ios.yml"]
   pull_request:
-    paths: ["client/**", "shared/**", ".github/workflows/ios.yml"]
+    paths: ["client/**", "shared/**", "scripts/check-ios-links.sh", ".github/workflows/ios.yml"]
   workflow_dispatch:
 
 permissions: {}
@@ -20,11 +20,7 @@ concurrency:
 jobs:
   ios-derleme:
     name: iOS derleme (simülatör, imzasız)
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, macos-26-intel]
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-latest
     timeout-minutes: 30
     permissions:
       contents: read
@@ -52,16 +48,30 @@ jobs:
           xcodebuild -project App.xcodeproj -scheme App -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
-      - name: GEÇİCİ teşhis - bağlı kütüphaneler ve simülatörler
-        working-directory: client/ios/App
-        run: |
-          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
-            -destination 'generic/platform=iOS' -derivedDataPath build-device CODE_SIGNING_ALLOWED=NO build | tail -3
-          for app in build/Build/Products/Release-iphonesimulator/App.app build-device/Build/Products/Release-iphoneos/App.app; do
-            echo "##### $app"
-            otool -L "$app/App"
-            vtool -show-build "$app/App"
-            ls "$app/Frameworks" || true
-            for f in "$app"/Frameworks/*.framework; do echo "## $f"; otool -L "$f/$(basename "$f" .framework)"; done
-          done
-          sw_vers; ls -d /Applications/Xcode*; xcrun simctl list runtimes; xcrun simctl list devicetypes | grep iPhone
+      - name: Eski iOS'ta açılışı bozan bağlantı var mı
+        run: bash scripts/check-ios-links.sh client/ios/App/build/Build/Products/Release-iphonesimulator/App.app
+
+  gecici-acilis:
+    name: GEÇİCİ açılış ${{ matrix.ios }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ios: "16.4", device: iPhone-X }
+          - { ios: "17.5", device: iPhone-15 }
+          - { ios: "26", device: iPhone-17 }
+          - { ios: "27.0", device: iPhone-17 }
+    runs-on: macos-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: bash scripts/gecici-acilis.sh "${{ matrix.ios }}" "${{ matrix.device }}"
