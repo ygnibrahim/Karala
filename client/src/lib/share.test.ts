@@ -9,7 +9,7 @@ vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => native.
 vi.mock('@capacitor/share', () => ({ Share: { share } }));
 vi.mock('@capacitor/filesystem', () => ({ Filesystem: fs, Directory: { Cache: 'CACHE' } }));
 
-import { copyLink, shareLink, shareOrDownload } from './share';
+import { copyLink, shareLink, shareOrDownload, whatsappUrl } from './share';
 
 const LINK = 'https://cizbil.com/?oda=ABCDE';
 const URI = 'file:///cache/paylas/cizbil-kedi.png';
@@ -46,6 +46,7 @@ describe('telefon uygulamasında', () => {
     expect(share).toHaveBeenCalledWith(expect.objectContaining({ text: `Gel birlikte çizelim! ${LINK}` }));
     // Ayrı link verilmez: iOS menüyü açarken önizleme için siteye bağlanmasın.
     expect(share.mock.calls[0][0]).not.toHaveProperty('url');
+    expect(share.mock.calls[0][0]).not.toHaveProperty('title');
     expect(webShare).not.toHaveBeenCalled();
   });
 
@@ -74,6 +75,12 @@ describe('telefon uygulamasında', () => {
     );
     expect(share).toHaveBeenCalledWith(expect.objectContaining({ files: [URI] }));
   });
+});
+
+it('WhatsApp adresi mesajı ve linki eksiksiz taşır', () => {
+  const target = new URL(whatsappUrl('Gel birlikte çizelim!', LINK));
+  expect(target.origin).toBe('https://wa.me');
+  expect(target.searchParams.get('text')).toBe(`Gel birlikte çizelim! ${LINK}`);
 });
 
 describe('tarayıcıda', () => {

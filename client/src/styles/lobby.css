@@ -146,3 +146,10 @@
   background: var(--card);
   color: var(--ink);
 }
+.invite-row .btn-whatsapp {
+  flex-basis: 100%;
+  background: #128c4a;
+  color: #fff;
+  text-align: center;
+  text-decoration: none;
+}

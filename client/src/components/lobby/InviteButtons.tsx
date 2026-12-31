@@ -1,8 +1,8 @@
-// Lobide davet: paylaşım menüsü ve ayrı "linki kopyala". Menü gecikse ya da açılmasa da davet gönderilebilsin.
+// Lobide davet: doğrudan WhatsApp, paylaşım menüsü ve ayrı "linki kopyala". Menü gecikse ya da açılmasa da davet gönderilebilsin.
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '../../i18n';
 import { inviteLink } from '../../lib/session';
-import { copyLink, shareLink } from '../../lib/share';
+import { copyLink, shareLink, whatsappUrl } from '../../lib/share';
 
 type Status = 'idle' | 'opening' | 'copied' | 'failed';
 
@@ -41,6 +41,14 @@ export default function InviteButtons({ code }: { code: string }) {
 
   return (
     <div className="invite-row">
+      <a
+        className="btn btn-whatsapp"
+        href={whatsappUrl(t('lobby.shareText'), inviteLink(code))}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {t('lobby.whatsapp')}
+      </a>
       <button type="button" className="btn btn-secondary" disabled={status === 'opening'} onClick={share}>
         {t(status === 'opening' ? 'lobby.opening' : 'lobby.invite')}
       </button>

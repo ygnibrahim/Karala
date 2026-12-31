@@ -25,6 +25,13 @@ export async function shareLink(text: string, url: string): Promise<'shared' | '
   return 'copied';
 }
 
+/**
+ * WhatsApp'ı mesaj hazır yazılmış olarak açan adres (kişiyi kullanıcı WhatsApp'ta seçer). iPhone'da paylaşım menüsünden
+ * WhatsApp seçilince pencere yüklenirken takılabiliyor; bu yol o pencereyi hiç kullanmaz.
+ */
+export const whatsappUrl = (text: string, url: string): string =>
+  `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`.trim())}`;
+
 /** Linki panoya kopyalar; kopyalanamazsa hata fırlatır (ekranda söylenir). */
 export async function copyLink(url: string): Promise<void> {
   try {

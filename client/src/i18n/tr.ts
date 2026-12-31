@@ -68,6 +68,7 @@ export const tr = {
   'lobby.leave': '← Çık',
   'lobby.copied': '✓ Kopyalandı',
   'lobby.invite': '🔗 Davet et',
+  'lobby.whatsapp': "💬 WhatsApp'tan davet et",
   'lobby.opening': 'Açılıyor…',
   'lobby.copyLink': '📋 Linki kopyala',
   'lobby.shareFailed': 'Link paylaşılamadı. Arkadaşına oda kodunu söyle: {code}',

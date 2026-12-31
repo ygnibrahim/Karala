@@ -69,6 +69,7 @@ export const en: Record<Key, string> = {
   'lobby.leave': '← Leave',
   'lobby.copied': '✓ Copied',
   'lobby.invite': '🔗 Invite',
+  'lobby.whatsapp': '💬 Invite on WhatsApp',
   'lobby.opening': 'Opening…',
   'lobby.copyLink': '📋 Copy link',
   'lobby.shareFailed': 'Couldn’t share the link. Tell your friend the room code: {code}',
