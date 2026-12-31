@@ -5,8 +5,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { TIMING } from '../src/config';
 import {
   type Client,
+  connectClient,
   eventsOf,
   type Game,
+  join,
+  payload,
   reconnect,
   settle,
   setupRoom,
@@ -129,6 +132,40 @@ describe('klasik mod: kopma ve geri dönme', () => {
     await settle();
     expect((eventsOf(game.host, 'chat:message') as ChatMessage[]).some((m) => m.key === 'returned')).toBe(true);
     expect(lastState(game.host).players.find((p) => p.id === guest.id)?.connected).toBe(true);
+  });
+});
+
+describe('oda sahibi tek başına davet gönderirken', () => {
+  it('oda normal süreden uzun açık kalır; arkadaşı girer, sahip dönünce yine oda sahibidir', async () => {
+    const game = await setupRoom(ts, 0);
+    game.host.disconnect();
+    await settle(TIMING.reconnectGraceMs * 1.6);
+    const friend = await connectClient(ts);
+    expect((await join(friend, payload('Arkadaş', { code: game.code }))).ok).toBe(true);
+    // Arkadaşı girince sahibe yeniden tam süre tanınır.
+    await settle(TIMING.reconnectGraceMs * 0.7);
+    const back = await reconnect(ts, game.host, 'Ev Sahibi', game.hostSession, game.code);
+    expect(back.res).toMatchObject({ ok: true, playerId: game.hostId });
+    await settle();
+    expect(lastState(friend).players.find((p) => p.isHost)?.id).toBe(game.hostId);
+  });
+
+  it('dönmezse, arkadaşı girdikten sonra normal sürede odadan çıkar', async () => {
+    const game = await setupRoom(ts, 0);
+    game.host.disconnect();
+    await settle(TIMING.reconnectGraceMs * 1.3);
+    const friend = await connectClient(ts);
+    await join(friend, payload('Arkadaş', { code: game.code }));
+    await waitForState(friend, (s) => s.players.length === 1, TIMING.reconnectGraceMs + 1000);
+  });
+
+  it('kimse gelmezse oda süre sonunda silinir', async () => {
+    const game = await setupRoom(ts, 0);
+    game.host.disconnect();
+    await settle(TIMING.emptyLobbyMs - 400);
+    expect(ts.server.rooms.size).toBe(1);
+    await settle(800);
+    expect(ts.server.rooms.size).toBe(0);
   });
 });
 

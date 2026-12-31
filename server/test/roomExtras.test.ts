@@ -69,6 +69,59 @@ describe('oda sahibi sayfayı yenileyince', () => {
   });
 });
 
+describe('oda sahibi davet göndermek için uygulamadan çıkınca', () => {
+  /** Sahip kopar, süre dolar ve sahiplik ilk misafire geçer. */
+  const loseHost = async (extra: number) => {
+    const game = await setupRoom(ts, extra);
+    game.host.disconnect();
+    await waitForState(
+      game.others[0].socket,
+      (s) => s.players.find((p) => p.isHost)?.id === game.others[0].id,
+      TIMING.hostGraceMs + 2000,
+    );
+    return game;
+  };
+
+  it('süre dolup sahiplik geçse bile geri dönünce yeniden oda sahibi olur', async () => {
+    const game = await loseHost(1);
+    const back = await reconnect(ts, game.host, 'Ev Sahibi', game.hostSession, game.code);
+    expect(back.res).toMatchObject({ ok: true, playerId: game.hostId });
+    await settle();
+    expect(hostIdOf(game.others[0].socket)).toBe(game.hostId);
+    expect(lastState(back.socket).players.filter((p) => p.isHost)).toHaveLength(1);
+  });
+
+  it('kimse yokken beklemesi dolan sahip, sonra gelen arkadaşına sahipliği kalıcı kaptırmaz', async () => {
+    const game = await setupRoom(ts, 0);
+    game.host.disconnect();
+    await settle(TIMING.hostGraceMs + 200);
+    const friend = await connectClient(ts);
+    expect((await join(friend, payload('Arkadaş', { code: game.code }))).ok).toBe(true);
+    await reconnect(ts, game.host, 'Ev Sahibi', game.hostSession, game.code);
+    await settle();
+    expect(hostIdOf(friend)).toBe(game.hostId);
+  });
+
+  it('arada sahiplik ikinci kez el değiştirse de ilk sahip dönünce geri alır', async () => {
+    const game = await loseHost(2);
+    game.others[0].socket.emit('room:leave');
+    await waitForState(game.others[1].socket, (s) => s.players.find((p) => p.isHost)?.id === game.others[1].id);
+    await reconnect(ts, game.host, 'Ev Sahibi', game.hostSession, game.code);
+    await settle();
+    expect(hostIdOf(game.others[1].socket)).toBe(game.hostId);
+  });
+
+  it('"Çık" düğmesiyle ayrılan sahip geri gelse de sahipliği almaz; sahiplik hemen devredilir', async () => {
+    const game = await setupRoom(ts, 1);
+    const watcher = game.others[0].socket;
+    game.host.emit('room:leave');
+    await waitForState(watcher, (s) => s.players.find((p) => p.isHost)?.id === game.others[0].id, 400);
+    await reconnect(ts, game.host, 'Ev Sahibi', game.hostSession, game.code);
+    await settle();
+    expect(hostIdOf(watcher)).toBe(game.others[0].id);
+  });
+});
+
 describe('oyun sonu mesajı', () => {
   const p = (name: string, score: number) => ({ name, score });
 

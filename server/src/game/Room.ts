@@ -66,6 +66,8 @@ export interface Player {
   /** Son tepki zamanı (ms): tepkiler sınırsız ama aralarında kısa bekleme var. */
   lastReactAt: number;
   leaveTimer: NodeJS.Timeout | null;
+  /** Bağlantısının koptuğu an (ms). */
+  awaySince: number;
   /** Son sohbet mesajları: bildirim gelirse bağlam olarak eklenir. */
   recent: string[];
   /** Odaya ilk girdiği andaki mesaj sayacı: sohbet geçmişinde bundan öncesi ona gösterilmez. */
@@ -132,6 +134,8 @@ export class Room {
   private drawerGraceTimer: NodeJS.Timeout | null = null;
   /** Bağlantısı kopan oda sahibinin dönmesini bekleyen zamanlayıcı (sayfa yenileme sahipliği kaybettirmesin). */
   private hostGraceTimer: NodeJS.Timeout | null = null;
+  /** Bağlantısı koptuğu için sahipliği devredilen oyuncu: odadan çıkarılmadan dönerse sahipliği geri alır. */
+  private awayHostId: string | null = null;
   /** Odadaki herkese giden son mesajlar: sayfayı yenileyen oyuncunun sohbeti boş kalmasın. */
   private chatLog: ChatMessage[] = [];
   /** Deneme odasındaki bot (diğer odalarda null). */
@@ -196,6 +200,7 @@ export class Room {
         guessed: false,
         lastReactAt: 0,
         leaveTimer: null,
+        awaySince: 0,
         recent: [],
         chatFrom: this.msgId,
       };
@@ -209,8 +214,10 @@ export class Room {
       this.system('joined', { name });
     }
 
+    this.renewLongAway();
     this.rememberSeen(recentWords);
     if (!this.hostId || !this.findPlayer(this.hostId)) this.hostId = player.id;
+    else if (player.id === this.awayHostId) this.makeHost(player);
     // Oda sahibi bekleme süresinden sonra hâlâ yoksa ve o sırada kimse bağlı değildiyse, dönen oyuncu devralır.
     else this.reassignHost();
     socket.join(this.code);
@@ -240,7 +247,8 @@ export class Room {
     const p = this.findPlayer(playerId);
     if (!p) return;
     p.socketId = null;
-    p.leaveTimer = setTimeout(() => this.remove(playerId), TIMING.reconnectGraceMs);
+    p.awaySince = Date.now();
+    this.waitForReturn(p, TIMING.reconnectGraceMs);
 
     if (p.id === this.drawerId && isActiveTurn(this.phase)) {
       // Kısa kopmalarda (tünel, ağ değişimi) turu hemen bitirme: çizenin dönmesini bekle.
@@ -266,6 +274,29 @@ export class Room {
     this.broadcastState();
   }
 
+  /** Süre dolunca oyuncuyu çıkarır; lobide bağlı kimse yoksa oda (davet linki) bir süre daha açık tutulur. */
+  private waitForReturn(p: Player, ms: number): void {
+    if (p.leaveTimer) clearTimeout(p.leaveTimer);
+    p.leaveTimer = setTimeout(() => {
+      const left = p.awaySince + TIMING.emptyLobbyMs - Date.now();
+      const nobodyHere = this.phase === 'lobby' && !this.bot && this.connectedPlayers.length === 0;
+      if (nobodyHere && left > 0) this.waitForReturn(p, Math.min(left, TIMING.reconnectGraceMs));
+      else this.remove(p.id);
+    }, ms);
+  }
+
+  /**
+   * Boş lobiye biri girdi: uzun süredir uzakta olan oyuncu (ör. daveti gönderen) o anda düşmesin, dönmesi beklensin.
+   * Toplam süre yine emptyLobbyMs'i aşmaz.
+   */
+  private renewLongAway(): void {
+    for (const p of this.players) {
+      const away = Date.now() - p.awaySince;
+      if (!p.socketId && away >= TIMING.reconnectGraceMs)
+        this.waitForReturn(p, Math.max(0, Math.min(TIMING.reconnectGraceMs, TIMING.emptyLobbyMs - away)));
+    }
+  }
+
   /** Oyuncuyu odadan tamamen çıkarır. */
   remove(playerId: string, socket?: GameSocket, reason: 'left' | 'kicked' | 'silent' = 'left'): void {
     const p = this.findPlayer(playerId);
@@ -289,6 +320,7 @@ export class Room {
     }
     // Oda sahibi kendisi çıktıysa (ya da bekleme süresi doldu) beklemeye gerek yok: hemen devredilir.
     if (playerId === this.hostId) this.clearHostGrace();
+    if (playerId === this.awayHostId) this.awayHostId = null;
     this.reassignHost();
     if (p.id === this.drawerId && isActiveTurn(this.phase)) this.endTurn('drawerLeft');
     // Çizen çıktıysa da bakılır: 2 kişilik oyunda kalan oyuncu tek başına oynamasın.
@@ -393,10 +425,18 @@ export class Room {
     if (host?.socketId) return;
     const next = this.connectedPlayers.find((p) => !this.isBot(p.id));
     if (next && next.id !== this.hostId) {
-      this.hostId = next.id;
-      this.system('newHost', { name: next.name });
-      this.sendCustomWords(next);
+      // Sahip odadaysa sadece bağlantısı kopmuştur. Arada başkaları da koparsa ilk sahibin hakkı korunur.
+      if (host) this.awayHostId ??= host.id;
+      this.makeHost(next);
     }
+  }
+
+  private makeHost(player: Player): void {
+    this.clearHostGrace();
+    this.hostId = player.id;
+    if (player.id === this.awayHostId) this.awayHostId = null;
+    this.system('newHost', { name: player.name });
+    this.sendCustomWords(player);
   }
 
   private checkEnoughPlayers(): void {
@@ -1087,6 +1127,7 @@ export class Room {
       guessed: false,
       lastReactAt: 0,
       leaveTimer: null,
+      awaySince: 0,
       recent: [],
       chatFrom: 0,
     };

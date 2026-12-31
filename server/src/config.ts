@@ -39,10 +39,18 @@ export const TIMING = {
   turnEndMs: envMs('TURN_END_MS', 6_000),
   /** Bağlantısı kopan oyuncu bu süre içinde dönerse kaldığı yerden devam eder (telefon ekranı kapanması, arama vb.). */
   reconnectGraceMs: envMs('RECONNECT_GRACE_MS', 120_000),
+  /**
+   * Lobide bağlı kimse kalmadıysa oda bu kadar açık kalır: tek başına davet gönderen oda sahibinin linki boşa çıkmasın.
+   * Gizlilik metnindeki silinme süresi buna göre yazılıdır (client/public/gizlilik.html, privacy.html).
+   */
+  emptyLobbyMs: envMs('EMPTY_LOBBY_MS', 600_000),
   /** Klasik modda bağlantısı kopan çizen için tur bu kadar bekler. */
   drawerGraceMs: envMs('DRAWER_GRACE_MS', 10_000),
-  /** Bağlantısı kopan oda sahibi bu süre içinde dönerse (ör. sayfayı yeniledi) sahipliği kaybetmez. */
-  hostGraceMs: envMs('HOST_GRACE_MS', 10_000),
+  /**
+   * Bağlantısı kopan oda sahibi bu süre içinde dönerse sahipliği kaybetmez. Telefon, davet göndermek için WhatsApp'a
+   * geçince uygulamanın bağlantısını keser; bir mesaj yazmaya yetecek kadar uzun olmalı.
+   */
+  hostGraceMs: envMs('HOST_GRACE_MS', 60_000),
   tickMs: 250,
 } as const;
 

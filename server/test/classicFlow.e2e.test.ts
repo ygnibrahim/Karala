@@ -2,7 +2,7 @@
 // Süreler testlerde kısaltılmıştır (vitest.config.mts → CHOOSE_MS=1500, TURN_END_MS=300).
 import type { GalleryItem, RoomState } from '@shared';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { REACTIONS } from '../src/config';
+import { REACTIONS, TIMING } from '../src/config';
 import { WORDS_EN } from '../src/game/wordListEn';
 import {
   type Client,
@@ -164,7 +164,7 @@ describe('oda yaşam döngüsü', () => {
     const game = await setupRoom(ts, 1);
     game.host.disconnect();
     game.others[0].socket.disconnect();
-    await settle(2500);
+    await settle(TIMING.emptyLobbyMs + 600);
     expect(ts.server.rooms.size).toBe(0);
   });
 });
