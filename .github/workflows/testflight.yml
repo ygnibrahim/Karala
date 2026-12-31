@@ -9,7 +9,8 @@
 #      açmaz. Bu yüzden arşive yerel (ad-hoc) bir imzayla yetkiler eklenir.
 #   3. Dışa aktarırken Xcode, App Store Connect API anahtarıyla (Admin) mağaza profilini oluşturur ve Apple'ın bulutta
 #      tuttuğu dağıtım sertifikasıyla imzalar. Sertifika bu sunucuya hiç inmez.
-#   4. İmzalı paket denetlenir; yetki, kimlik ya da sürüm yanlışsa yükleme yapılmaz.
+#   4. İmzalı paket denetlenir; yetki, kimlik ya da sürüm yanlışsa ya da paket eski iOS'ta açılmayacaksa
+#      (scripts/check-ios-links.sh) yükleme yapılmaz.
 #
 # Gereken repository secret'ları: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_PRIVATE_KEY (.p8 dosyasının içeriği).
 # Depo herkese açık, loglar da öyle: imza ayrıntıları (sertifikadaki ad) ve anahtar loga yazdırılmaz.
@@ -130,6 +131,7 @@ jobs:
             echo "::error::Paket geliştirme imzası taşıyor, mağaza imzası değil."
             ok=0
           fi
+          bash scripts/check-ios-links.sh "$APP" || ok=0
           echo "SURUM=$(read_plist "$APP/Info.plist" CFBundleShortVersionString)" >> "$GITHUB_ENV"
           [ "$ok" = 1 ]
 

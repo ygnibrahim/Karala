@@ -6,9 +6,9 @@ name: iOS derleme
 on:
   push:
     branches: [main]
-    paths: ["client/**", "shared/**", ".github/workflows/ios.yml"]
+    paths: ["client/**", "shared/**", "scripts/check-ios-links.sh", ".github/workflows/ios.yml"]
   pull_request:
-    paths: ["client/**", "shared/**", ".github/workflows/ios.yml"]
+    paths: ["client/**", "shared/**", "scripts/check-ios-links.sh", ".github/workflows/ios.yml"]
   workflow_dispatch:
 
 permissions: {}
@@ -48,3 +48,5 @@ jobs:
           xcodebuild -project App.xcodeproj -scheme App -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Eski iOS'ta açılışı bozan bağlantı var mı
+        run: bash scripts/check-ios-links.sh client/ios/App/build/Build/Products/Release-iphonesimulator/App.app
