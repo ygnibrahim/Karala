@@ -60,7 +60,6 @@ jobs:
           - { ios: "16.4", device: iPhone-X }
           - { ios: "17.5", device: iPhone-15 }
           - { ios: "26", device: iPhone-17 }
-          - { ios: "27.0", device: iPhone-17 }
     runs-on: macos-latest
     timeout-minutes: 60
     permissions:

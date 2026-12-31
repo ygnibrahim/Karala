@@ -4,7 +4,7 @@ set -uo pipefail
 IOS=$1; DEV=$2; ROOT=$PWD
 ls -d /Applications/Xcode*; xcodebuild -version
 if ! xcrun simctl list runtimes | grep -q "iOS $IOS"; then
-  echo "iOS $IOS indiriliyor"; xcodebuild -downloadPlatform iOS -buildVersion "$IOS" 2>&1 | tail -3
+  echo "iOS $IOS indiriliyor"; xcodebuild -downloadPlatform iOS -buildVersion "$IOS" > /dev/null 2>&1
 fi
 xcrun simctl list runtimes
 RT=$(xcrun simctl list runtimes | grep "^iOS $IOS" | grep -v unavailable | tail -1 | awk '{print $NF}')
@@ -12,9 +12,11 @@ RT=$(xcrun simctl list runtimes | grep "^iOS $IOS" | grep -v unavailable | tail 
 
 (cd client && npx vite build --mode android >/dev/null && npx cap sync ios | tail -2)
 git fetch -q --depth 1 origin main
-cp -R client/ios client/ios-eski
 git archive FETCH_HEAD client/ios/App/App client/ios/App/App.xcodeproj | tar -x -C "$RUNNER_TEMP"
-cp -R "$RUNNER_TEMP/client/ios/App/." client/ios-eski/App/
+# Deneme paketi: koşullar onaylanmış başlasın ki davet kodu ekranda görünsün.
+TV=$(sed -n "s/.*TERMS_VERSION = '\([^']*\)'.*/\1/p" client/src/lib/terms.ts | head -1); echo "koşul sürümü: $TV"
+echo "localStorage.setItem('karala.terms', '$TV');" > client/ios/App/App/public/deneme.js
+sed -i '' 's#<head>#<head><script src="/deneme.js"></script>#' client/ios/App/App/public/index.html
 
 # Simülatörde davet linki: yetkiler uygulamanın içine gömülür. Takım kimliği canlı sitedeki dosyadan okunur, yazdırılmaz.
 APPID=$(curl -sS https://cizbil.com/.well-known/apple-app-site-association | python3 -c 'import json,sys; print(json.load(sys.stdin)["applinks"]["details"][0]["appIDs"][0])')
@@ -30,9 +32,14 @@ build() {
     -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO build > build.log 2>&1 || grep error: build.log)
   tail -2 "$1/App/build.log"
 }
-build client/ios-eski; build client/ios
-OLD=client/ios-eski/App/build/Build/Products/Release-iphonesimulator/App.app
-NEW=client/ios/App/build/Build/Products/Release-iphonesimulator/App.app
+# Eski kod aynı klasörde derlenir (paket yolları aynı kalsın), sonra yenisi geri konur.
+P=client/ios/App; cp -R $P/App "$RUNNER_TEMP/yeni-App"; cp -R $P/App.xcodeproj "$RUNNER_TEMP/yeni-proj"
+cp "$RUNNER_TEMP"/client/ios/App/App/*.swift $P/App/; cp "$RUNNER_TEMP/client/ios/App/App.xcodeproj/project.pbxproj" $P/App.xcodeproj/
+build client/ios
+OLD="$RUNNER_TEMP/eski/App.app"; mkdir -p "$RUNNER_TEMP/eski"; cp -R $P/build/Build/Products/Release-iphonesimulator/App.app "$OLD"
+rm -rf $P/App $P/App.xcodeproj $P/build; cp -R "$RUNNER_TEMP/yeni-App" $P/App; cp -R "$RUNNER_TEMP/yeni-proj" $P/App.xcodeproj
+build client/ios
+NEW=$P/build/Build/Products/Release-iphonesimulator/App.app
 echo "== denetim: eski"; bash scripts/check-ios-links.sh "$OLD" | sed 's/::error::/HATA: /'; echo "== denetim: yeni"; bash scripts/check-ios-links.sh "$NEW"
 
 if [ "$IOS" = 26 ]; then
@@ -54,7 +61,8 @@ for v in eski yeni; do
   result "$v-acilis" 25
   sleep 5; for c in $(ls -t ~/Library/Logs/DiagnosticReports/App-*.ips 2>/dev/null | head -1); do echo "çökme raporu:"; grep -o 'Library not loaded[^"]*' "$c" | head -2; rm -f "$c"; done
   [ -n "$(alive)" ] || continue
-  xcrun simctl openurl "$U" 'https://cizbil.com/?oda=ABCDE'; result "$v-link-acikken" 12
+  sleep 45 # iOS'un site eşleşmesini indirmesi için
   xcrun simctl terminate "$U" com.cizbil.app; sleep 2
   xcrun simctl openurl "$U" 'https://cizbil.com/?oda=WXYZK'; result "$v-link-kapaliyken" 20
+  xcrun simctl openurl "$U" 'https://cizbil.com/?oda=ABCDE'; result "$v-link-acikken" 12
 done
