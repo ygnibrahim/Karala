@@ -132,6 +132,8 @@ export class Room {
   private drawerGraceTimer: NodeJS.Timeout | null = null;
   /** Bağlantısı kopan oda sahibinin dönmesini bekleyen zamanlayıcı (sayfa yenileme sahipliği kaybettirmesin). */
   private hostGraceTimer: NodeJS.Timeout | null = null;
+  /** Bağlantısı koptuğu için sahipliği devredilen oyuncu: odadan çıkarılmadan dönerse sahipliği geri alır. */
+  private awayHostId: string | null = null;
   /** Odadaki herkese giden son mesajlar: sayfayı yenileyen oyuncunun sohbeti boş kalmasın. */
   private chatLog: ChatMessage[] = [];
   /** Deneme odasındaki bot (diğer odalarda null). */
@@ -211,6 +213,7 @@ export class Room {
 
     this.rememberSeen(recentWords);
     if (!this.hostId || !this.findPlayer(this.hostId)) this.hostId = player.id;
+    else if (player.id === this.awayHostId) this.makeHost(player);
     // Oda sahibi bekleme süresinden sonra hâlâ yoksa ve o sırada kimse bağlı değildiyse, dönen oyuncu devralır.
     else this.reassignHost();
     socket.join(this.code);
@@ -289,6 +292,7 @@ export class Room {
     }
     // Oda sahibi kendisi çıktıysa (ya da bekleme süresi doldu) beklemeye gerek yok: hemen devredilir.
     if (playerId === this.hostId) this.clearHostGrace();
+    if (playerId === this.awayHostId) this.awayHostId = null;
     this.reassignHost();
     if (p.id === this.drawerId && isActiveTurn(this.phase)) this.endTurn('drawerLeft');
     // Çizen çıktıysa da bakılır: 2 kişilik oyunda kalan oyuncu tek başına oynamasın.
@@ -393,10 +397,18 @@ export class Room {
     if (host?.socketId) return;
     const next = this.connectedPlayers.find((p) => !this.isBot(p.id));
     if (next && next.id !== this.hostId) {
-      this.hostId = next.id;
-      this.system('newHost', { name: next.name });
-      this.sendCustomWords(next);
+      // Sahip odadaysa sadece bağlantısı kopmuştur. Arada başkaları da koparsa ilk sahibin hakkı korunur.
+      if (host) this.awayHostId ??= host.id;
+      this.makeHost(next);
     }
+  }
+
+  private makeHost(player: Player): void {
+    this.clearHostGrace();
+    this.hostId = player.id;
+    if (player.id === this.awayHostId) this.awayHostId = null;
+    this.system('newHost', { name: player.name });
+    this.sendCustomWords(player);
   }
 
   private checkEnoughPlayers(): void {

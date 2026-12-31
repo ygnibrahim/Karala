@@ -126,3 +126,23 @@
     letter-spacing: 3px;
   }
 }
+
+/* Davet: paylaş + linki kopyala */
+.invite-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.invite-row .btn {
+  flex: 1;
+  white-space: nowrap;
+}
+.invite-row .error {
+  flex-basis: 100%;
+  margin: 0;
+}
+.invite-row .btn-ghost {
+  background: var(--card);
+  color: var(--ink);
+}

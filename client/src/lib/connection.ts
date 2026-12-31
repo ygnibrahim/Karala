@@ -25,6 +25,39 @@ export function reconnectOnReturn(): () => void {
   };
 }
 
+/** Kopma bu süreden kısaysa oyuncuya söylenmez: açılışta ve uygulamaya dönünce bağlantı genelde hemen kurulur. */
+export const OFFLINE_NOTICE_MS = 8_000;
+
+interface ConnectionEvents {
+  connected: boolean;
+  on(event: 'connect' | 'disconnect', listener: () => void): unknown;
+  off(event: 'connect' | 'disconnect', listener: () => void): unknown;
+}
+
+/**
+ * Bağlantı uzun süre gelmezse bildirir. Uygulama arka plandayken süre işlemez ve dönünce baştan başlar;
+ * yoksa her dönüşte uyarı bir an görünürdü.
+ */
+export function watchOffline(connection: ConnectionEvents, onChange: (offline: boolean) => void): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const update = () => {
+    clearTimeout(timer);
+    onChange(false);
+    if (!connection.connected && document.visibilityState === 'visible')
+      timer = setTimeout(() => onChange(true), OFFLINE_NOTICE_MS);
+  };
+  connection.on('connect', update);
+  connection.on('disconnect', update);
+  document.addEventListener('visibilitychange', update);
+  update();
+  return () => {
+    clearTimeout(timer);
+    connection.off('connect', update);
+    connection.off('disconnect', update);
+    document.removeEventListener('visibilitychange', update);
+  };
+}
+
 /** Odadayken sunucuya düzenli küçük istek atar. Dönen fonksiyon durdurur. */
 export function keepServerAwake(): () => void {
   const ping = () => {

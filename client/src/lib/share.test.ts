@@ -9,7 +9,7 @@ vi.mock('@capacitor/core', () => ({ Capacitor: { isNativePlatform: () => native.
 vi.mock('@capacitor/share', () => ({ Share: { share } }));
 vi.mock('@capacitor/filesystem', () => ({ Filesystem: fs, Directory: { Cache: 'CACHE' } }));
 
-import { shareLink, shareOrDownload } from './share';
+import { copyLink, shareLink, shareOrDownload } from './share';
 
 const LINK = 'https://cizbil.com/?oda=ABCDE';
 const URI = 'file:///cache/paylas/cizbil-kedi.png';
@@ -43,7 +43,9 @@ afterEach(() => vi.unstubAllGlobals());
 describe('telefon uygulamasında', () => {
   it('davet linki sistemin paylaşım menüsüyle gönderilir', async () => {
     expect(await shareLink('Gel birlikte çizelim!', LINK)).toBe('shared');
-    expect(share).toHaveBeenCalledWith(expect.objectContaining({ text: 'Gel birlikte çizelim!', url: LINK }));
+    expect(share).toHaveBeenCalledWith(expect.objectContaining({ text: `Gel birlikte çizelim! ${LINK}` }));
+    // Ayrı link verilmez: iOS menüyü açarken önizleme için siteye bağlanmasın.
+    expect(share.mock.calls[0][0]).not.toHaveProperty('url');
     expect(webShare).not.toHaveBeenCalled();
   });
 
@@ -83,6 +85,26 @@ describe('tarayıcıda', () => {
     expect(await shareLink('Gel', LINK)).toBe('shared');
     expect(webShare).toHaveBeenCalledWith({ title: 'Çizbil', text: 'Gel', url: LINK });
     expect(share).not.toHaveBeenCalled();
+  });
+
+  it('kullanıcı vazgeçerse kopyalanmaz, menü açılamazsa kopyalanır', async () => {
+    webShare.mockRejectedValueOnce(new DOMException('', 'AbortError'));
+    expect(await shareLink('Gel', LINK)).toBe('shared');
+    expect(writeText).not.toHaveBeenCalled();
+    webShare.mockRejectedValueOnce(new DOMException('', 'NotAllowedError'));
+    expect(await shareLink('Gel', LINK)).toBe('copied');
+    expect(writeText).toHaveBeenCalledWith(LINK);
+  });
+
+  it('pano erişimi yoksa eski yöntem denenir; o da olmazsa hata bildirilir', async () => {
+    writeText.mockRejectedValue(new Error('izin yok'));
+    const field = { style: {}, select: vi.fn(), remove: vi.fn() };
+    const execCommand = vi.fn().mockReturnValueOnce(true).mockReturnValueOnce(false);
+    vi.stubGlobal('document', { createElement: () => field, body: { append: vi.fn() }, execCommand });
+    await expect(copyLink(LINK)).resolves.toBeUndefined();
+    expect(field).toMatchObject({ value: LINK });
+    await expect(copyLink(LINK)).rejects.toThrow();
+    expect(field.remove).toHaveBeenCalledTimes(2);
   });
 
   it('bilgisayarda link panoya kopyalanır', async () => {

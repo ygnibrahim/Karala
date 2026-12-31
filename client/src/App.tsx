@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { messageFx, stateFx } from './effects/gameFx';
 import { getLang, useT } from './i18n';
 import { blockedPlayers, rememberPlayers, visibleMessages } from './lib/blocked';
-import { keepServerAwake, reconnectOnReturn } from './lib/connection';
+import { keepServerAwake, reconnectOnReturn, watchOffline } from './lib/connection';
 import { useInviteLinks } from './lib/inviteLinks';
 import { useNativeBack } from './lib/nativeBack';
 import {
@@ -51,7 +51,8 @@ export default function App() {
   const [reveal, setReveal] = useState<RevealData | null>(null);
   const [role, setRole] = useState<ImpostorRole | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [connected, setConnected] = useState(socket.connected);
+  /** Bağlantı uzun süredir yok: ancak o zaman ekranda söylenir. */
+  const [offline, setOffline] = useState(false);
   const [error, setError] = useState<HomeError | null>(null);
   const [busy, setBusy] = useState(false);
   /** Davet linkindeki oda kodu (?oda=KOD). */
@@ -91,7 +92,6 @@ export default function App() {
 
   useEffect(() => {
     const onConnect = () => {
-      setConnected(true);
       // Sayfa yenilendi ya da bağlantı koptuysa odaya otomatik geri dön.
       const code = getActiveRoom();
       if (!code) return;
@@ -121,7 +121,6 @@ export default function App() {
           },
         );
     };
-    const onDisconnect = () => setConnected(false);
     const onState = (s: RoomState) => {
       if (leftRef.current) return;
       // Davet linkiyle başka odaya geçildi: önceki odanın sohbeti ve kelimesi ekranda kalmasın.
@@ -166,7 +165,6 @@ export default function App() {
     };
 
     socket.on('connect', onConnect);
-    socket.on('disconnect', onDisconnect);
     socket.on('room:state', onState);
     socket.on('room:customWords', setCustomWords);
     socket.on('word:choices', setChoices);
@@ -180,7 +178,6 @@ export default function App() {
     if (socket.connected) onConnect();
     return () => {
       socket.off('connect', onConnect);
-      socket.off('disconnect', onDisconnect);
       socket.off('room:state', onState);
       socket.off('room:customWords', setCustomWords);
       socket.off('word:choices', setChoices);
@@ -195,6 +192,7 @@ export default function App() {
   }, [handleAck, resetRoom]);
 
   useEffect(() => reconnectOnReturn(), []);
+  useEffect(() => watchOffline(socket, setOffline), []);
 
   // Odadayken sunucu uyumasın.
   const inRoom = room !== null;
@@ -203,6 +201,8 @@ export default function App() {
   const enter = (mode: 'create' | 'practice' | 'join', code?: string) => {
     saveProfile(profile);
     leftRef.current = false;
+    // Bağlantı henüz kurulmadıysa istek bekler, kurulunca gider: o sırada eski odaya otomatik dönülmesin.
+    setActiveRoom(null);
     joiningRef.current = code ?? null;
     setBusy(true);
     setMessages([]);
@@ -258,7 +258,7 @@ export default function App() {
         profile={profile}
         onProfile={setProfile}
         initialCode={inviteCode}
-        busy={busy || !connected}
+        busy={busy}
         error={error}
         onCreate={() => enter('create')}
         onPractice={() => enter('practice')}
@@ -278,7 +278,7 @@ export default function App() {
 
   return (
     <>
-      {!connected && <div className="banner">{t('common.connecting')}</div>}
+      {offline && <div className="banner">{t('common.offline')}</div>}
       {screen}
     </>
   );

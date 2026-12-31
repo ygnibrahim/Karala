@@ -41,8 +41,11 @@ export const TIMING = {
   reconnectGraceMs: envMs('RECONNECT_GRACE_MS', 120_000),
   /** Klasik modda bağlantısı kopan çizen için tur bu kadar bekler. */
   drawerGraceMs: envMs('DRAWER_GRACE_MS', 10_000),
-  /** Bağlantısı kopan oda sahibi bu süre içinde dönerse (ör. sayfayı yeniledi) sahipliği kaybetmez. */
-  hostGraceMs: envMs('HOST_GRACE_MS', 10_000),
+  /**
+   * Bağlantısı kopan oda sahibi bu süre içinde dönerse sahipliği kaybetmez. Telefon, davet göndermek için WhatsApp'a
+   * geçince uygulamanın bağlantısını keser; bir mesaj yazmaya yetecek kadar uzun olmalı.
+   */
+  hostGraceMs: envMs('HOST_GRACE_MS', 60_000),
   tickMs: 250,
 } as const;
 

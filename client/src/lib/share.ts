@@ -4,7 +4,7 @@ import { nativeShareImage, nativeShareLink } from './nativeShare';
 
 const TITLE = 'Çizbil';
 
-/** Linki paylaşır; paylaşım menüsü yoksa panoya kopyalar ('copied': ekranda "kopyalandı" gösterilir). */
+/** Linki paylaşır; menü yoksa ya da açılamazsa panoya kopyalar ('copied'). O da olmazsa hata fırlatır. */
 export async function shareLink(text: string, url: string): Promise<'shared' | 'copied'> {
   if (Capacitor.isNativePlatform()) {
     try {
@@ -14,11 +14,31 @@ export async function shareLink(text: string, url: string): Promise<'shared' | '
       /* menü açılamadı: aşağıda panoya kopyalanır */
     }
   } else if (navigator.share && /Android|iPhone|iPad/i.test(navigator.userAgent)) {
-    await navigator.share({ title: TITLE, text, url });
-    return 'shared';
+    try {
+      await navigator.share({ title: TITLE, text, url });
+      return 'shared';
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'AbortError') return 'shared'; // kullanıcı vazgeçti
+    }
   }
-  await navigator.clipboard.writeText(url);
+  await copyLink(url);
   return 'copied';
+}
+
+/** Linki panoya kopyalar; kopyalanamazsa hata fırlatır (ekranda söylenir). */
+export async function copyLink(url: string): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch {
+    // Pano erişimi yok ya da reddedildi (bazı telefonlarda uygulamanın içinde): eski yöntem.
+    const field = Object.assign(document.createElement('textarea'), { value: url, readOnly: true });
+    field.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.append(field);
+    field.select();
+    const ok = document.execCommand('copy');
+    field.remove();
+    if (!ok) throw new Error('link kopyalanamadı');
+  }
 }
 
 /** Telefonda paylaşım menüsünü açar (WhatsApp vb.); desteklenmiyorsa dosyayı indirir. */
