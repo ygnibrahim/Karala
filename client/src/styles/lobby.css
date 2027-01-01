@@ -109,7 +109,7 @@
   }
 }
 
-/* Üst bardaki düğmeler (QR, Davet et) dar ekranda alt satıra kaymasın. */
+/* Üst bardaki düğmeler (ses, QR) dar ekranda alt satıra kaymasın. */
 .lobby-head .btn {
   white-space: nowrap;
 }
@@ -127,22 +127,12 @@
   }
 }
 
-/* Davet: paylaş + linki kopyala */
+/* Davet linkini kopyala */
 .invite-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: 8px;
   margin-bottom: 16px;
 }
-.invite-row .btn {
-  flex: 1;
-  white-space: nowrap;
-}
 .invite-row .error {
-  flex-basis: 100%;
   margin: 0;
-}
-.invite-row .btn-ghost {
-  background: var(--card);
-  color: var(--ink);
 }
